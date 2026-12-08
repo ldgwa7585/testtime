@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🏝️ 海豚灣南洋小島・每日課業大冒險</title>
+  <title>🏝️ 海豚灣南洋小島・每日正常學習模式</title>
   <style>
     :root {
       --sky-top: #67e8f9;
@@ -11,12 +11,12 @@
       --sea-light: #22d3ee;
       --sea-mid: #0284c7;
       --sea-deep: #0369a1;
-      --sand-light: #fef9c3;
+      --sand-bg: #fffbeb;
+      --sand-border: #fde68a;
       --sand-warm: #fde68a;
-      --hill-green: #4ade80;
-      --hill-dark: #16a34a;
       --coral: #fb7185;
       --coral-dark: #e11d48;
+      --mint: #10b981;
       --ink: #1e293b;
     }
 
@@ -34,7 +34,6 @@
       position: relative;
     }
 
-    /* 背景海洋小島舞台（不擋點擊） */
     .island-world {
       position: fixed;
       inset: 0;
@@ -91,7 +90,6 @@
       to { transform: translateX(125vw); }
     }
 
-    /* 海面波浪與風帆、海豚群 */
     .sea-band {
       position: absolute;
       left: 0; right: 0;
@@ -123,7 +121,6 @@
       50% { transform: translateX(2%) translateY(-6px); }
     }
 
-    /* 風帆船 */
     .sailboat {
       position: absolute;
       bottom: 24vh;
@@ -135,7 +132,6 @@
       50% { transform: translateX(70px) rotate(1.5deg); }
     }
 
-    /* 海豚群與水花 */
     .dolphin-pod {
       position: absolute;
       bottom: 12vh;
@@ -175,7 +171,6 @@
       100% { opacity: 0; transform: translateY(-18px) scale(1.3); }
     }
 
-    /* 起伏地勢小島（高高低低丘陵＋山邊仙人掌＋南洋小屋＋燈塔＋陽傘躺椅） */
     .island-terrain {
       position: absolute;
       left: 50%;
@@ -185,7 +180,6 @@
       height: 250px;
     }
 
-    /* 前景主闖關卡片 */
     .app-shell {
       position: relative;
       z-index: 2;
@@ -215,7 +209,7 @@
 
     h1 {
       margin: 0;
-      font-size: 1.22rem;
+      font-size: 1.2rem;
       color: var(--sea-deep);
       display: flex;
       align-items: center;
@@ -223,7 +217,7 @@
     }
 
     .timer {
-      font-size: 1.1rem;
+      font-size: 1.08rem;
       font-weight: 800;
       padding: 6px 14px;
       border-radius: 999px;
@@ -243,14 +237,13 @@
       50% { transform: scale(1.04); }
     }
 
-    /* 迷你小島導覽條 */
     .island-mini-banner {
-      background: linear-gradient(90deg, #fef9c3 0%, #e0f2fe 55%, #dcfce7 100%);
+      background: linear-gradient(90deg, #dcfce7 0%, #e0f2fe 55%, #fef9c3 100%);
       border: 1.5px solid #bae6fd;
       border-radius: 16px;
       padding: 10px 14px;
       margin-bottom: 16px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: #0f172a;
       display: flex;
       flex-wrap: wrap;
@@ -258,7 +251,15 @@
       gap: 6px;
     }
 
-    /* 年級選擇畫面 */
+    .mode-badge {
+      background: #10b981;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
     .grade-select-area {
       text-align: center;
       padding: 8px 0 4px;
@@ -305,6 +306,11 @@
       justify-content: space-between;
       align-items: center;
       color: var(--sea-deep);
+    }
+
+    .action-chip-group {
+      display: flex;
+      gap: 6px;
     }
 
     .switch-grade-btn {
@@ -385,22 +391,30 @@
       padding: 14px;
       border: none;
       border-radius: 16px;
-      background: linear-gradient(180deg, var(--coral) 0%, var(--coral-dark) 100%);
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
       color: #ffffff;
       font-size: 1.06rem;
       font-weight: 800;
       cursor: pointer;
       margin-top: 14px;
-      box-shadow: 0 5px 0 #9f1239;
+      box-shadow: 0 5px 0 #047857;
       transition: transform 0.15s ease;
     }
     .btn:hover { transform: translateY(-2px); }
-    .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #9f1239; }
+    .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #047857; }
     .btn:disabled {
       background: #94a3b8;
       box-shadow: 0 4px 0 #64748b;
       cursor: not-allowed;
       transform: none;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      box-shadow: 0 5px 0 #0369a1;
+    }
+    .btn-secondary:active {
+      box-shadow: 0 2px 0 #0369a1;
     }
 
     .alert {
@@ -429,22 +443,21 @@
       color: #065f46;
       border: 2px solid #34d399;
       font-weight: 900;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       padding: 10px 20px;
       border-radius: 14px;
       margin: 12px 0;
     }
-    .webhook-status {
-      font-size: 0.86rem;
+    .study-note {
+      font-size: 0.88rem;
       color: #475569;
-      margin-top: 10px;
+      margin-top: 8px;
       font-weight: 600;
     }
   </style>
 </head>
 <body>
 
-  <!-- 背景：度假海洋小島世界 -->
   <div class="island-world" aria-hidden="true">
     <div class="sun"></div>
     <div class="cloud cloud-1"></div>
@@ -454,7 +467,6 @@
       <div class="wave wave-1"></div>
       <div class="wave wave-2"></div>
 
-      <!-- 海上風帆 -->
       <div class="sailboat">
         <svg width="86" height="74" viewBox="0 0 86 74">
           <line x1="42" y1="8" x2="42" y2="54" stroke="#78350f" stroke-width="3" />
@@ -464,7 +476,6 @@
         </svg>
       </div>
 
-      <!-- 海上噴水海豚群 -->
       <div class="dolphin-pod">
         <div class="dolphin-jump d3">
           <div class="spray">💦</div>
@@ -489,19 +500,12 @@
         </div>
       </div>
 
-      <!-- 高高低低起伏的小島地勢：山邊仙人掌 + 南洋小屋 + 燈塔 + 陽傘躺椅 -->
       <svg class="island-terrain" viewBox="0 0 1160 250" preserveAspectRatio="none">
-        <!-- 遠方高低起伏山丘（右側山邊） -->
         <path d="M520,250 Q690,75 855,155 Q990,45 1160,120 L1160,250 Z" fill="#22c55e" />
         <path d="M650,250 Q820,120 970,180 Q1075,110 1160,155 L1160,250 Z" fill="#15803d" />
-
-        <!-- 左側海岬與起伏丘陵 -->
         <path d="M0,150 Q150,70 310,145 Q470,95 650,175 Q850,135 1160,185 L1160,250 L0,250 Z" fill="#4ade80" />
-
-        <!-- 前緣金黃沙灘 -->
         <path d="M0,192 Q240,162 510,196 Q790,168 1160,202 L1160,250 L0,250 Z" fill="#fde68a" />
 
-        <!-- 山邊許多仙人掌（右側山坡） -->
         <g transform="translate(835, 118)">
           <rect x="7" y="6" width="8" height="28" rx="4" fill="#16a34a" />
           <path d="M7,18 L0,18 L0,10" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round" />
@@ -523,7 +527,6 @@
           <path d="M7,18 L0,18 L0,10" fill="none" stroke="#15803d" stroke-width="5" stroke-linecap="round" />
         </g>
 
-        <!-- 燈塔（左前方海岬高處） -->
         <g transform="translate(128, 62)">
           <polygon points="14,18 28,18 33,82 9,82" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
           <polygon points="16,34 26,34 28,48 14,48" fill="#fb7185" />
@@ -532,7 +535,6 @@
           <polygon points="12,10 21,0 30,10" fill="#e11d48" />
         </g>
 
-        <!-- 一棟一棟南洋風格度假小屋（茅草屋頂＋木造牆面） -->
         <g transform="translate(275, 118)">
           <rect x="6" y="20" width="38" height="24" rx="3" fill="#d97706" />
           <polygon points="0,22 25,4 50,22" fill="#facc15" stroke="#ca8a04" stroke-width="2" />
@@ -549,12 +551,10 @@
           <rect x="20" y="29" width="10" height="15" fill="#78350f" />
         </g>
 
-        <!-- 沙灘陽傘與躺椅 -->
         <g transform="translate(345, 174)">
           <line x1="22" y1="6" x2="22" y2="28" stroke="#78350f" stroke-width="2.5" />
           <path d="M2,12 Q22,-4 42,12 Z" fill="#fb7185" />
           <path d="M12,12 Q22,-3 32,12 Z" fill="#fef08a" />
-          <!-- 躺椅 -->
           <line x1="34" y1="24" x2="58" y2="18" stroke="#f97316" stroke-width="3" stroke-linecap="round" />
           <line x1="38" y1="24" x2="36" y2="29" stroke="#9a3412" stroke-width="2" />
           <line x1="54" y1="19" x2="56" y2="29" stroke="#9a3412" stroke-width="2" />
@@ -570,64 +570,57 @@
     </div>
   </div>
 
-  <!-- 前景任務闖關卡片 -->
   <div class="app-shell">
     <div class="island-card">
       <header>
-        <h1>🏝️ 海豚灣小島闖關</h1>
+        <h1>🏝️ 海豚灣小島學習屋</h1>
         <div id="timer" class="timer" style="display:none;">05:00</div>
       </header>
 
       <div class="island-mini-banner">
-        <span>🐬 海豚群＆風帆航行中</span>
-        <span>🗼 燈塔・🛖 南洋小屋・🌵 山邊仙人掌</span>
+        <span><span class="mode-badge">正常學習模式</span> 已停用鎖定解鎖</span>
+        <span>🐬 海豚群・⛵ 風帆・🛖 南洋小屋・🌵 仙人掌</span>
       </div>
 
-      <!-- 步驟一：年級選擇畫面 -->
       <div id="gradeSelectArea" class="grade-select-area">
-        <h2 style="font-size:1.08rem; margin:0 0 14px; color:#0369a1;">🌊 歡迎登島！請選擇今天要挑戰的年級課程：</h2>
+        <h2 style="font-size:1.08rem; margin:0 0 14px; color:#0369a1;">🌊 歡迎登島！請選擇今天要練習的年級課程：</h2>
         <div id="gradeButtonsContainer"></div>
       </div>
 
-      <!-- 步驟二：任務作答區 -->
       <div id="taskArea" style="display:none;">
         <div class="section-title">
-          <span id="currentGradeTitle">📝 第一關：限時腦力測驗</span>
-          <button class="switch-grade-btn" onclick="resetGradeSelection()">重選年級</button>
+          <span id="currentGradeTitle">📝 每日隨堂練習</span>
+          <div class="action-chip-group">
+            <button class="switch-grade-btn" onclick="drawNewQuestions()">換一組題目</button>
+            <button class="switch-grade-btn" onclick="resetGradeSelection()">重選年級</button>
+          </div>
         </div>
         <div id="quizContainer"></div>
 
-        <div class="section-title">⛱️ 第二關：今日作業與生活清單</div>
+        <div class="section-title">⛱️ 今日作業與生活清單</div>
         <label class="checklist-item"><input type="checkbox" class="hw-check" /> 學校功課已全部寫完並檢查</label>
         <label class="checklist-item"><input type="checkbox" class="hw-check" /> 聯絡簿已給家長簽名</label>
         <label class="checklist-item"><input type="checkbox" class="hw-check" /> 明天上學書包與水壺已整理好</label>
 
-        <button id="submitBtn" class="btn" onclick="checkAndUnlock()">完成闖關・解鎖遊戲</button>
+        <button id="submitBtn" class="btn" onclick="checkStudyComplete()">送出練習並完成今日學習</button>
         <div id="msgBox" class="alert"></div>
       </div>
 
-      <!-- 步驟三：通關成功畫面 -->
       <div id="passArea" class="pass-card">
-        <div style="font-size: 3.1rem;">🐬🎉🏝️</div>
-        <h2 style="margin:6px 0; color:#0f766e;">海島任務大成功！</h2>
+        <div style="font-size: 3.1rem;">🐬🌟🏝️</div>
+        <h2 style="margin:6px 0; color:#0f766e;">今日學習練習完成！</h2>
         <div id="passCode" class="pass-badge"></div>
-        <p style="margin:6px 0;">在陽傘躺椅旁休息一下，遊戲權限已準備解鎖！</p>
-        <div id="webhookStatus" class="webhook-status">正在連線 MacroDroid 解除鎖定...</div>
+        <p class="study-note">目前為正常學習模式（未啟用裝置鎖定）。想繼續多練幾題，隨時可以再抽一組！</p>
+        <button class="btn btn-secondary" onclick="continuePracticing()">再抽一組新題目繼續練習</button>
       </div>
     </div>
   </div>
 
   <script>
-    // ================= 家長核心設定區 =================
-    const MACRODROID_WEBHOOK_URL = "YOUR_MACRODROID_WEBHOOK_URL"; // 貼上 MacroDroid Webhook 網址
-    const QUIZ_DURATION_SECONDS = 300; // 測驗限時（秒），預設 300 秒 = 5 分鐘
-    const COOLDOWN_SECONDS = 60;       // 超時冷卻時間（秒）
-    const QUESTIONS_PER_ROUND = 6;     // 每次測驗抽幾題（預設 6 題，涵蓋各科）
+    const QUIZ_DURATION_SECONDS = 300; // 練習計時（秒），預設 5 分鐘
+    const COOLDOWN_SECONDS = 30;       // 計時歸零後重新抽題等待秒數
+    const QUESTIONS_PER_ROUND = 6;     // 每次抽幾題（涵蓋國英數社自）
 
-    // =========================================================================
-    // 【分年級題庫區】共 80 題（二年級上 40 題 + 五年級上 40 題）
-    // 未來升年級時，只要在 GRADE_DATA 裡複製一個區塊貼上即可擴充！
-    // =========================================================================
     const GRADE_DATA = {
       "grade2_1": {
         label: "國小二年級（上學期）",
@@ -731,10 +724,9 @@
         ]
       }
     };
-    // =========================================================================
 
     const todayKey = new Date().toISOString().slice(0, 10);
-    let selectedGradeKey = localStorage.getItem("selectedGrade_" + todayKey) || null;
+    let selectedGradeKey = localStorage.getItem("studyGrade_" + todayKey) || null;
     let state = null;
 
     function initGradeMenu() {
@@ -749,23 +741,24 @@
 
     function selectGrade(gradeKey) {
       selectedGradeKey = gradeKey;
-      localStorage.setItem("selectedGrade_" + todayKey, gradeKey);
+      localStorage.setItem("studyGrade_" + todayKey, gradeKey);
 
-      const storageKey = `dailyChallenge_${todayKey}_${gradeKey}`;
+      const storageKey = `studyMode_${todayKey}_${gradeKey}`;
       state = JSON.parse(localStorage.getItem(storageKey)) || null;
 
       if (!state) {
         state = {
           endTime: Date.now() + QUIZ_DURATION_SECONDS * 1000,
           cooldownUntil: 0,
-          passed: false,
-          passCode: "",
+          completed: false,
+          badgeCode: "",
           questions: pickBalancedQuestions(GRADE_DATA[gradeKey].questions, QUESTIONS_PER_ROUND)
         };
         saveState();
       }
 
       document.getElementById("gradeSelectArea").style.display = "none";
+      document.getElementById("passArea").style.display = "none";
       document.getElementById("taskArea").style.display = "block";
       document.getElementById("timer").style.display = "block";
       document.getElementById("currentGradeTitle").textContent = `📝 ${GRADE_DATA[gradeKey].label}`;
@@ -773,10 +766,34 @@
       updateTimer();
     }
 
+    function drawNewQuestions() {
+      if (!selectedGradeKey) return;
+      state = {
+        endTime: Date.now() + QUIZ_DURATION_SECONDS * 1000,
+        cooldownUntil: 0,
+        completed: false,
+        badgeCode: "",
+        questions: pickBalancedQuestions(GRADE_DATA[selectedGradeKey].questions, QUESTIONS_PER_ROUND)
+      };
+      saveState();
+      document.getElementById("msgBox").style.display = "none";
+      document.getElementById("submitBtn").disabled = false;
+      renderQuiz();
+      updateTimer();
+    }
+
+    function continuePracticing() {
+      drawNewQuestions();
+      document.getElementById("passArea").style.display = "none";
+      document.getElementById("taskArea").style.display = "block";
+      document.getElementById("timer").style.display = "block";
+    }
+
     function resetGradeSelection() {
-      localStorage.removeItem("selectedGrade_" + todayKey);
+      localStorage.removeItem("studyGrade_" + todayKey);
       selectedGradeKey = null;
       document.getElementById("taskArea").style.display = "none";
+      document.getElementById("passArea").style.display = "none";
       document.getElementById("timer").style.display = "none";
       document.getElementById("msgBox").style.display = "none";
       document.getElementById("gradeSelectArea").style.display = "block";
@@ -808,7 +825,7 @@
 
     function saveState() {
       if (!selectedGradeKey || !state) return;
-      localStorage.setItem(`dailyChallenge_${todayKey}_${selectedGradeKey}`, JSON.stringify(state));
+      localStorage.setItem(`studyMode_${todayKey}_${selectedGradeKey}`, JSON.stringify(state));
     }
 
     function getSubjectClass(sub) {
@@ -836,26 +853,21 @@
       const timerEl = document.getElementById("timer");
       const submitBtn = document.getElementById("submitBtn");
 
-      if (state.passed) {
-        showPassScreen();
+      if (state.completed) {
+        showCompleteScreen();
         return;
       }
 
       if (state.cooldownUntil > now) {
         const cdLeft = Math.ceil((state.cooldownUntil - now) / 1000);
-        timerEl.textContent = `冷卻 ${cdLeft}s`;
+        timerEl.textContent = `換題 ${cdLeft}s`;
         timerEl.classList.add("warning");
         submitBtn.disabled = true;
-        showError(`⏳ 時間到，請冷卻 ${cdLeft} 秒後再重新抽題挑戰！`);
+        showError(`⏳ 計時結束，${cdLeft} 秒後將自動為你換一組新題目！`);
         return;
       } else if (state.cooldownUntil !== 0 && state.cooldownUntil <= now) {
-        state.cooldownUntil = 0;
-        state.endTime = Date.now() + QUIZ_DURATION_SECONDS * 1000;
-        state.questions = pickBalancedQuestions(GRADE_DATA[selectedGradeKey].questions, QUESTIONS_PER_ROUND);
-        saveState();
-        renderQuiz();
-        document.getElementById("msgBox").style.display = "none";
-        submitBtn.disabled = false;
+        drawNewQuestions();
+        return;
       }
 
       const left = Math.max(0, Math.ceil((state.endTime - now) / 1000));
@@ -878,12 +890,12 @@
       box.className = "alert error";
     }
 
-    function checkAndUnlock() {
+    function checkStudyComplete() {
       for (let i = 0; i < state.questions.length; i++) {
         const userVal = normalizeAnswer(document.getElementById(`ans_${i}`).value);
         const correctVal = normalizeAnswer(state.questions[i].ans);
         if (userVal !== correctVal) {
-          showError(`❌ 第 ${i + 1} 題（${state.questions[i].subject}）答錯囉！請重新檢查後再試。`);
+          showError(`❌ 第 ${i + 1} 題（${state.questions[i].subject}）答案還不太對，再試試看！`);
           return;
         }
       }
@@ -897,36 +909,18 @@
       }
 
       const randNum = Math.floor(100 + Math.random() * 900);
-      state.passed = true;
-      state.passCode = `${todayKey.slice(5)} PASS #${randNum}`;
+      state.completed = true;
+      state.badgeCode = `${todayKey.slice(5)} STUDY #${randNum}`;
       saveState();
-      showPassScreen();
-      triggerMacroDroidWebhook();
+      showCompleteScreen();
     }
 
-    function showPassScreen() {
+    function showCompleteScreen() {
       document.getElementById("gradeSelectArea").style.display = "none";
       document.getElementById("taskArea").style.display = "none";
       document.getElementById("timer").style.display = "none";
       document.getElementById("passArea").style.display = "block";
-      document.getElementById("passCode").textContent = state.passCode;
-    }
-
-    async function triggerMacroDroidWebhook() {
-      const statusEl = document.getElementById("webhookStatus");
-      if (!MACRODROID_WEBHOOK_URL || MACRODROID_WEBHOOK_URL.includes("YOUR_MACRODROID")) {
-        statusEl.textContent = "⚠️ 尚未設定 Webhook 網址（目前為測試模式）";
-        return;
-      }
-
-      try {
-        await fetch(MACRODROID_WEBHOOK_URL, { method: "GET", mode: "no-cors" });
-        statusEl.textContent = "✅ 已成功發送解鎖指令至手機！";
-        statusEl.style.color = "#059669";
-      } catch (err) {
-        statusEl.textContent = "❌ 網路連線異常，請確認手機已連上 Wi-Fi 或行動網路後重新整理頁面。";
-        statusEl.style.color = "#dc2626";
-      }
+      document.getElementById("passCode").textContent = state.badgeCode;
     }
 
     initGradeMenu();
