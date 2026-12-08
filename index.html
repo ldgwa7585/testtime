@@ -3,457 +3,937 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>每日課業通關挑戰（80題全科擴充版）</title>
+  <title>🏝️ 海豚灣南洋小島・每日課業大冒險</title>
   <style>
     :root {
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --success: #10b981;
-      --danger: #ef4444;
-      --bg: #f3f4f6;
-      --card: #ffffff;
-      --text: #1f2937;
+      --sky-top: #67e8f9;
+      --sky-mid: #bae6fd;
+      --sea-light: #22d3ee;
+      --sea-mid: #0284c7;
+      --sea-deep: #0369a1;
+      --sand-light: #fef9c3;
+      --sand-warm: #fde68a;
+      --hill-green: #4ade80;
+      --hill-dark: #16a34a;
+      --coral: #fb7185;
+      --coral-dark: #e11d48;
+      --ink: #1e293b;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
     body {
-      margin: 0; padding: 16px; background: var(--bg); color: var(--text);
-      display: flex; justify-content: center; align-items: flex-start; min-height: 100vh;
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 36%, var(--sea-light) 37%, var(--sea-mid) 72%, var(--sea-deep) 100%);
+      color: var(--ink);
+      overflow-x: hidden;
+      position: relative;
     }
-    .container {
-      width: 100%; max-width: 520px; background: var(--card);
-      border-radius: 16px; padding: 22px; box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+
+    /* 背景海洋小島舞台（不擋點擊） */
+    .island-world {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
     }
+
+    .sun {
+      position: absolute;
+      top: 28px;
+      right: 7%;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef08a 35%, #facc15 75%, rgba(250, 204, 21, 0) 100%);
+      box-shadow: 0 0 36px rgba(250, 204, 21, 0.8);
+      animation: sunSpin 24s linear infinite;
+    }
+
+    @keyframes sunSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 999px;
+      filter: drop-shadow(0 4px 8px rgba(2, 132, 199, 0.12));
+    }
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 50%;
+    }
+    .cloud-1 {
+      width: 110px; height: 34px; top: 44px; left: -130px;
+      animation: driftCloud 34s linear infinite;
+    }
+    .cloud-1::before { width: 46px; height: 46px; top: -20px; left: 16px; }
+    .cloud-1::after { width: 56px; height: 56px; top: -26px; left: 44px; }
+
+    .cloud-2 {
+      width: 90px; height: 28px; top: 92px; left: -120px;
+      animation: driftCloud 46s linear -16s infinite;
+    }
+    .cloud-2::before { width: 38px; height: 38px; top: -16px; left: 14px; }
+    .cloud-2::after { width: 44px; height: 44px; top: -20px; left: 36px; }
+
+    @keyframes driftCloud {
+      from { transform: translateX(0); }
+      to { transform: translateX(125vw); }
+    }
+
+    /* 海面波浪與風帆、海豚群 */
+    .sea-band {
+      position: absolute;
+      left: 0; right: 0;
+      bottom: 0;
+      height: 44vh;
+    }
+
+    .wave {
+      position: absolute;
+      left: -10%;
+      width: 120%;
+      height: 44px;
+      border-radius: 45%;
+      opacity: 0.45;
+    }
+    .wave-1 {
+      top: 0;
+      background: #7dd3fc;
+      animation: waveMove 7s ease-in-out infinite;
+    }
+    .wave-2 {
+      top: 22px;
+      background: #38bdf8;
+      animation: waveMove 9s ease-in-out reverse infinite;
+    }
+
+    @keyframes waveMove {
+      0%, 100% { transform: translateX(-2%) translateY(0); }
+      50% { transform: translateX(2%) translateY(-6px); }
+    }
+
+    /* 風帆船 */
+    .sailboat {
+      position: absolute;
+      bottom: 24vh;
+      left: 8%;
+      animation: sailCruise 22s ease-in-out infinite;
+    }
+    @keyframes sailCruise {
+      0%, 100% { transform: translateX(0) rotate(-1.5deg); }
+      50% { transform: translateX(70px) rotate(1.5deg); }
+    }
+
+    /* 海豚群與水花 */
+    .dolphin-pod {
+      position: absolute;
+      bottom: 12vh;
+      right: 7%;
+      display: flex;
+      gap: 18px;
+      align-items: flex-end;
+    }
+    .dolphin-jump {
+      animation: dolphinLeap 3.6s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+    .dolphin-jump.d2 {
+      animation-delay: -1.2s;
+      transform: scale(0.82);
+    }
+    .dolphin-jump.d3 {
+      animation-delay: -2.4s;
+      transform: scale(0.68);
+    }
+    @keyframes dolphinLeap {
+      0%, 100% { transform: translateY(10px) rotate(8deg); }
+      45% { transform: translateY(-22px) rotate(-12deg); }
+      75% { transform: translateY(4px) rotate(4deg); }
+    }
+
+    .spray {
+      position: absolute;
+      top: -14px;
+      left: 16px;
+      font-size: 16px;
+      animation: sprayPop 1.8s ease-out infinite;
+    }
+    @keyframes sprayPop {
+      0% { opacity: 0; transform: translateY(6px) scale(0.6); }
+      40% { opacity: 1; transform: translateY(-8px) scale(1.1); }
+      100% { opacity: 0; transform: translateY(-18px) scale(1.3); }
+    }
+
+    /* 起伏地勢小島（高高低低丘陵＋山邊仙人掌＋南洋小屋＋燈塔＋陽傘躺椅） */
+    .island-terrain {
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      transform: translateX(-50%);
+      width: min(1160px, 104vw);
+      height: 250px;
+    }
+
+    /* 前景主闖關卡片 */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 560px;
+      margin: 22px auto 48px;
+      padding: 0 14px;
+    }
+
+    .island-card {
+      background: rgba(255, 253, 245, 0.94);
+      backdrop-filter: blur(8px);
+      border: 3px solid #ffffff;
+      box-shadow: 0 16px 36px rgba(3, 105, 161, 0.24), inset 0 -6px 0 var(--sand-warm);
+      border-radius: 26px;
+      padding: 22px;
+    }
+
     header {
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 2px solid #e5e7eb; padding-bottom: 12px; margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 2px dashed #bae6fd;
     }
-    h1 { font-size: 1.2rem; margin: 0; color: var(--primary); }
+
+    h1 {
+      margin: 0;
+      font-size: 1.22rem;
+      color: var(--sea-deep);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .timer {
-      font-size: 1.15rem; font-weight: 700; padding: 6px 14px;
-      border-radius: 999px; background: #eef2ff; color: var(--primary);
+      font-size: 1.1rem;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: var(--sea-deep);
+      border: 2px solid #7dd3fc;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
-    .timer.warning { background: #fee2e2; color: var(--danger); animation: pulse 1s infinite; }
-    @keyframes pulse { 50% { opacity: 0.6; } }
+    .timer.warning {
+      background: #ffe4e6;
+      color: #be123c;
+      border-color: #fda4af;
+      animation: pulse 0.9s infinite;
+    }
+    @keyframes pulse {
+      50% { transform: scale(1.04); }
+    }
 
-    .grade-select-area { text-align: center; padding: 16px 0; }
+    /* 迷你小島導覽條 */
+    .island-mini-banner {
+      background: linear-gradient(90deg, #fef9c3 0%, #e0f2fe 55%, #dcfce7 100%);
+      border: 1.5px solid #bae6fd;
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
+      color: #0f172a;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* 年級選擇畫面 */
+    .grade-select-area {
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+
     .grade-btn {
-      display: block; width: 100%; padding: 16px; margin-bottom: 12px;
-      border: 2px solid #e0e7ff; border-radius: 12px; background: #f8fafc;
-      color: var(--text); font-size: 1.1rem; font-weight: 700; cursor: pointer;
-      transition: all 0.2s; text-align: left;
+      display: block;
+      width: 100%;
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      border: 2px solid #7dd3fc;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+      color: var(--ink);
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      box-shadow: 0 4px 0 #bae6fd;
     }
-    .grade-btn:hover { border-color: var(--primary); background: #eef2ff; color: var(--primary); }
-    .grade-sub { display: block; font-size: 0.85rem; font-weight: 400; color: #6b7280; margin-top: 4px; }
+    .grade-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--sea-mid);
+      box-shadow: 0 6px 0 #7dd3fc;
+    }
+    .grade-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #7dd3fc;
+    }
+    .grade-sub {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: #475569;
+      margin-top: 4px;
+    }
 
-    .section-title { font-size: 1rem; font-weight: 700; margin: 18px 0 10px; display: flex; justify-content: space-between; align-items: center; }
-    .switch-grade-btn { font-size: 0.8rem; color: #6b7280; background: none; border: 1px solid #d1d5db; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
-    .question-box {
-      background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px;
-      padding: 14px; margin-bottom: 12px;
+    .section-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin: 18px 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--sea-deep);
     }
+
+    .switch-grade-btn {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--sea-deep);
+      background: #e0f2fe;
+      border: 1.5px solid #7dd3fc;
+      border-radius: 999px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+
+    .question-box {
+      background: var(--sand-bg);
+      border: 2px solid var(--sand-border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
     .subject-tag {
-      display: inline-block; font-size: 0.75rem; font-weight: 700;
-      padding: 2px 8px; border-radius: 6px; margin-bottom: 6px;
-      background: #e0e7ff; color: #3730a3;
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
     }
     .subject-tag.en { background: #fef3c7; color: #92400e; }
     .subject-tag.math { background: #dbeafe; color: #1e40af; }
-    .subject-tag.sci { background: #d1fae5; color: #065f46; }
+    .subject-tag.sci { background: #dcfce7; color: #166534; }
     .subject-tag.soc { background: #fce7f3; color: #9d174d; }
 
-    .question-text { font-weight: 600; margin-bottom: 8px; line-height: 1.45; white-space: pre-line; }
+    .question-text {
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.48;
+      white-space: pre-line;
+    }
+
     input[type="text"] {
-      width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem;
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 1rem;
+      background: #ffffff;
     }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--sea-mid);
+    }
+
     .checklist-item {
-      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
-      background: #f9fafb; border-radius: 8px; margin-bottom: 8px; cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      border-radius: 14px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-weight: 600;
     }
-    .checklist-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
+    .checklist-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--sea-mid);
+      cursor: pointer;
+    }
+
     .btn {
-      width: 100%; padding: 14px; border: none; border-radius: 10px;
-      background: var(--primary); color: white; font-size: 1.05rem; font-weight: 700;
-      cursor: pointer; margin-top: 16px; transition: background 0.2s;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(180deg, var(--coral) 0%, var(--coral-dark) 100%);
+      color: #ffffff;
+      font-size: 1.06rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 14px;
+      box-shadow: 0 5px 0 #9f1239;
+      transition: transform 0.15s ease;
     }
-    .btn:hover { background: var(--primary-hover); }
-    .btn:disabled { background: #9ca3af; cursor: not-allowed; }
-    .alert { padding: 12px; border-radius: 8px; margin-top: 14px; font-size: 0.95rem; display: none; }
-    .alert.error { background: #fee2e2; color: #991b1b; display: block; }
-    .pass-card { text-align: center; padding: 24px 12px; display: none; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #9f1239; }
+    .btn:disabled {
+      background: #94a3b8;
+      box-shadow: 0 4px 0 #64748b;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .alert {
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 14px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      display: none;
+    }
+    .alert.error {
+      background: #ffe4e6;
+      color: #9f1239;
+      border: 1.5px solid #fda4af;
+      display: block;
+    }
+
+    .pass-card {
+      text-align: center;
+      padding: 22px 10px;
+      display: none;
+    }
     .pass-badge {
-      display: inline-block; background: #d1fae5; color: #065f46;
-      font-weight: 800; font-size: 1.4rem; padding: 10px 20px; border-radius: 12px; margin: 12px 0;
+      display: inline-block;
+      background: #d1fae5;
+      color: #065f46;
+      border: 2px solid #34d399;
+      font-weight: 900;
+      font-size: 1.35rem;
+      padding: 10px 20px;
+      border-radius: 14px;
+      margin: 12px 0;
     }
-    .webhook-status { font-size: 0.85rem; color: #6b7280; margin-top: 12px; }
+    .webhook-status {
+      font-size: 0.86rem;
+      color: #475569;
+      margin-top: 10px;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
 
-<div class="container">
-  <header>
-    <h1>🎯 每日課業通關挑戰</h1>
-    <div id="timer" class="timer" style="display:none;">05:00</div>
-  </header>
+  <!-- 背景：度假海洋小島世界 -->
+  <div class="island-world" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
 
-  <div id="gradeSelectArea" class="grade-select-area">
-    <h2 style="font-size:1.1rem; margin-bottom:16px;">👋 請選擇今天要挑戰的年級課程：</h2>
-    <div id="gradeButtonsContainer"></div>
-  </div>
+    <div class="sea-band">
+      <div class="wave wave-1"></div>
+      <div class="wave wave-2"></div>
 
-  <div id="taskArea" style="display:none;">
-    <div class="section-title">
-      <span id="currentGradeTitle">📝 第一關：限時腦力測驗</span>
-      <button class="switch-grade-btn" onclick="resetGradeSelection()">重選年級</button>
-    </div>
-    <div id="quizContainer"></div>
-
-    <div class="section-title">🎒 第二關：今日作業與生活清單</div>
-    <label class="checklist-item"><input type="checkbox" class="hw-check" /> 學校功課已全部寫完並檢查</label>
-    <label class="checklist-item"><input type="checkbox" class="hw-check" /> 聯絡簿已給家長簽名</label>
-    <label class="checklist-item"><input type="checkbox" class="hw-check" /> 明天上學書包與水壺已整理好</label>
-
-    <button id="submitBtn" class="btn" onclick="checkAndUnlock()">驗證答案並解鎖遊戲</button>
-    <div id="msgBox" class="alert"></div>
-  </div>
-
-  <div id="passArea" class="pass-card">
-    <div style="font-size: 3rem;">🎉</div>
-    <h2>今日任務已通關！</h2>
-    <div id="passCode" class="pass-badge"></div>
-    <p>遊戲權限已自動開啟，請遵守約定的遊玩時間喔！</p>
-    <div id="webhookStatus" class="webhook-status">正在連線 MacroDroid 解除鎖定...</div>
-  </div>
-</div>
-
-<script>
-  // ================= 家長核心設定區 =================
-  const MACRODROID_WEBHOOK_URL = "YOUR_MACRODROID_WEBHOOK_URL"; // 貼上 MacroDroid Webhook 網址
-  const QUIZ_DURATION_SECONDS = 300; // 測驗限時（秒），預設 300 秒 = 5 分鐘
-  const COOLDOWN_SECONDS = 60;       // 超時冷卻時間（秒）
-  const QUESTIONS_PER_ROUND = 6;     // 每次測驗抽幾題（預設 6 題，涵蓋各科）
-
-  // =========================================================================
-  // 【分年級題庫區】共 80 題（二年級上 40 題 + 五年級上 40 題）
-  // 未來升年級時，只要在 GRADE_DATA 裡複製一個區塊貼上即可擴充！
-  // =========================================================================
-  const GRADE_DATA = {
-    "grade2_1": {
-      label: "國小二年級（上學期）",
-      desc: "國語字詞、二位數加減與乘法基礎、英語拼讀對話、生活自然常識（共40題）",
-      questions: [
-        // --- 國語（8題） ---
-        { subject: "國語", q: "「明」這個字的部首是什麼？（請填國字）", ans: "日" },
-        { subject: "國語", q: "請填入正確量詞：一（ ）白雲飄在天空中。（填「朵」或「條」）", ans: "朵" },
-        { subject: "國語", q: "「休」的部首是人部，總共有幾畫？（請填數字）", ans: "6" },
-        { subject: "國語", q: "請填入正確量詞：一（ ）美麗的彩虹。（填「道」或「片」）", ans: "道" },
-        { subject: "國語", q: "「晴」這個字左邊是日部，右邊是「青」，請問它是形聲字還是象形字？（填「形聲字」或「象形字」）", ans: "形聲字" },
-        { subject: "國語", q: "「開」的反義詞是什麼？（填「關」或「走」）", ans: "關" },
-        { subject: "國語", q: "「快樂」的反義詞是什麼？（填「難過」或「開心」）", ans: "難過" },
-        { subject: "國語", q: "請填入正確量詞：一（ ）香甜的西瓜。（填「顆」或「張」）", ans: "顆" },
-
-        // --- 數學（8題） ---
-        { subject: "數學", q: "小明有 48 元，買鉛筆花掉 19 元，還剩下幾元？（填數字）", ans: "29" },
-        { subject: "數學", q: "1 公尺等於幾公分？（填數字）", ans: "100" },
-        { subject: "數學", q: "一隻青蛙有 4 條腿，5 隻青蛙一共有幾條腿？（填數字）", ans: "20" },
-        { subject: "數學", q: "35 + 27 等於多少？（填數字）", ans: "62" },
-        { subject: "數學", q: "80 - 34 等於多少？（填數字）", ans: "46" },
-        { subject: "數學", q: "一盤有 3 顆蘋果，6 盤一共有幾顆蘋果？（填數字）", ans: "18" },
-        { subject: "數學", q: "2 公尺 30 公分等於幾公分？（填數字）", ans: "230" },
-        { subject: "數學", q: "每個人分 2 枝彩色筆，7 個人需要幾枝彩色筆？（填數字）", ans: "14" },
-
-        // --- 英語：單字拼讀 + 基礎課文對話（8題） ---
-        { subject: "英語", q: "【單字拼讀】「豬」的英文是 p - i - _，請拼出完整單字：", ans: "pig" },
-        { subject: "英語", q: "【單字拼讀】「書包」的英文是 b - _ - g，請拼出完整單字：", ans: "bag" },
-        { subject: "英語", q: "【單字拼讀】「狗」的英文是 d - _ - g，請拼出完整單字：", ans: "dog" },
-        { subject: "英語", q: "【單字拼讀】「太陽」的英文是 s - _ - n，請拼出完整單字：", ans: "sun" },
-        { subject: "英語", q: "【課文對話】A: How are you?\nB: I am ______, thank you.（我很好，請填 fine 或 five）", ans: "fine" },
-        { subject: "英語", q: "【課文對話】A: What is your name?\nB: My ______ is Tom.（請填入單字）", ans: "name" },
-        { subject: "英語", q: "【課文對話】A: Nice to meet you.\nB: Nice to meet you, ______.（也，請填 too 或 two）", ans: "too" },
-        { subject: "英語", q: "【課文對話】A: What color is it?\nB: It is ______.（紅色，請拼出英文顏色單字）", ans: "red" },
-
-        // --- 社會／生活常識（8題） ---
-        { subject: "社會", q: "爸爸的哥哥，我們應該稱呼他為什麼？（填「伯父」或「叔叔」）", ans: "伯父" },
-        { subject: "社會", q: "在圖書館看書時應該保持安靜還是大聲說話？（填「安靜」或「大聲」）", ans: "安靜" },
-        { subject: "社會", q: "過馬路時，看到行人號誌小綠人閃爍時，應該加快腳步通過還是停下來？（填「加快腳步通過」或「停下來」）", ans: "停下來" },
-        { subject: "社會", q: "垃圾分類時，喝完的寶特瓶應該丟進資源回收還是廚餘？（填「資源回收」或「廚餘」）", ans: "資源回收" },
-        { subject: "社會", q: "媽媽的弟弟，我們應該稱呼他為什麼？（填「舅舅」或「姑丈」）", ans: "舅舅" },
-        { subject: "社會", q: "在教室裡跟同學發生爭吵時，應該先冷靜溝通還是動手打人？（填「冷靜溝通」或「動手打人」）", ans: "冷靜溝通" },
-        { subject: "社會", q: "遇到緊急救護需要叫救護車時，台灣應該撥打哪一支電話？（填數字）", ans: "119" },
-        { subject: "社會", q: "使用完公用物品後，應該物歸原位還是隨手亂放？（填「物歸原位」或「隨手亂放」）", ans: "物歸原位" },
-
-        // --- 自然／生活科學（8題） ---
-        { subject: "自然", q: "磁鐵的 N 極靠近另一個磁鐵的 N 極，會互相吸引還是排斥？（填「吸引」或「排斥」）", ans: "排斥" },
-        { subject: "自然", q: "大肚魚是生小魚（胎生）還是生魚卵（卵生）？（填「生小魚」或「生魚卵」）", ans: "生小魚" },
-        { subject: "自然", q: "磁鐵的 N 極靠近 S 極，會互相吸引還是排斥？（填「吸引」或「排斥」）", ans: "吸引" },
-        { subject: "自然", q: "吹泡泡時，泡泡表面會看到彩色的光，是因為陽光的折射還是吸收？（填「折射」或「吸收」）", ans: "折射" },
-        { subject: "自然", q: "蝴蝶的一生會經過卵、幼蟲、蛹和成蟲，這種變化稱為完全變態還是不完全變態？（填「完全變態」或「不完全變態」）", ans: "完全變態" },
-        { subject: "自然", q: "硬幣、鐵釘和橡皮擦中，哪一種會被磁鐵吸住？（填「鐵釘」或「橡皮擦」）", ans: "鐵釘" },
-        { subject: "自然", q: "植物需要陽光、空氣和水才能健康長大，通常植物的哪一個部位負責吸收水分？（填「根」或「花」）", ans: "根" },
-        { subject: "自然", q: "下列哪一種聲音聽起來比較高亢？大鼓還是三角鐵？（填「三角鐵」或「大鼓」）", ans: "三角鐵" }
-      ]
-    },
-
-    "grade5_1": {
-      label: "國小五年級（上學期）",
-      desc: "國語成語修辭、因數倍數與面積、英語句型對話拼讀、台灣史地、自然科學（共40題）",
-      questions: [
-        // --- 國語（8題） ---
-        { subject: "國語", q: "成語填空：畫（ ）添足，比喻多此一舉。（請填國字）", ans: "蛇" },
-        { subject: "國語", q: "「太陽公公露出了溫暖的微笑」這句話使用了哪一種修辭法？（填「擬人」或「誇飾」）", ans: "擬人" },
-        { subject: "國語", q: "「按部就班」的「部」字，字義是指步驟、門類，請問有沒有寫錯別字？（填「沒有」或「有」）", ans: "沒有" },
-        { subject: "國語", q: "「他的聲音大得把屋頂都要震破了」這句話使用了哪一種修辭法？（填「誇飾」或「譬喻」）", ans: "誇飾" },
-        { subject: "國語", q: "成語填空：一舉兩（ ），形容做一件事同時得到兩種好處。（請填國字）", ans: "得" },
-        { subject: "國語", q: "「秋天的楓葉像一團燃燒的火球」使用了哪一種修辭法？（填「譬喻」或「排比」）", ans: "譬喻" },
-        { subject: "國語", q: "「再接再厲」的「厲」字，原本是指磨刀石，這裡有寫錯別字嗎？（填「沒有」或「有」）", ans: "沒有" },
-        { subject: "國語", q: "成語填空：半途而（ ），比喻事情做到一半就停止。（請填國字）", ans: "廢" },
-
-        // --- 數學（8題） ---
-        { subject: "數學", q: "18 和 24 的最大公因數是多少？（填數字）", ans: "6" },
-        { subject: "數學", q: "一個三角形的底是 10 公分，高是 6 公分，面積是多少平方公分？（填數字）", ans: "30" },
-        { subject: "數學", q: "計算異分母分數加法：1/2 + 1/4 = ?（請用斜線表示，例如 3/4）", ans: "3/4" },
-        { subject: "數學", q: "6 和 8 的最小公倍數是多少？（填數字）", ans: "24" },
-        { subject: "數學", q: "一個平行四邊形的底是 12 公分，高是 5 公分，面積是多少平方公分？（填數字）", ans: "60" },
-        { subject: "數學", q: "計算異分母分數減法：3/4 - 1/2 = ?（請用斜線表示）", ans: "1/4" },
-        { subject: "數學", q: "一個梯形的上底 4 公分、下底 6 公分、高 5 公分，面積是多少平方公分？（填數字）", ans: "25" },
-        { subject: "數學", q: "在 1 到 30 的整數中，同時是 3 和 5 的倍數共有幾個？（填數字）", ans: "2" },
-
-        // --- 英語：單字拼讀 + 課文情境對話（8題） ---
-        { subject: "英語", q: "【單字拼讀】「星期三」的英文單字拼寫為 W-e-d-n-e-s-d-a-y，請完整拼寫一次：", ans: "wednesday" },
-        { subject: "英語", q: "【單字拼讀】發音規則 ch 常發 /tʃ/ 音，「老師」的英文 tea____er 中間缺哪兩個字母？", ans: "ch" },
-        { subject: "英語", q: "【單字拼讀】「雨傘」的英文單字拼寫為 u-m-b-r-e-l-l-a，請完整拼寫一次：", ans: "umbrella" },
-        { subject: "英語", q: "【單字拼讀】發音規則 ph 常發 /f/ 音，「電話」的英文 ____one 開頭缺哪兩個字母？", ans: "ph" },
-        { subject: "英語", q: "【課文對話】A: Where are you going?\nB: I am going to the ______ to borrow books.（去圖書館借書，請拼出單字）", ans: "library" },
-        { subject: "英語", q: "【課文對話】A: What time do you get up?\nB: I get up ______ 7:00.（在七點，請填介系詞 at 或 on）", ans: "at" },
-        { subject: "英語", q: "【課文對話】A: How much is the jacket?\nB: It's five ______ dollars.（五百元，請填 hundred 或 thousand）", ans: "hundred" },
-        { subject: "英語", q: "【課文對話】A: Do you want some juice?\nB: Yes, ______.（好啊／請給我，請填 please）", ans: "please" },
-
-        // --- 社會（8題） ---
-        { subject: "社會", q: "台灣本島最北端的岬角是哪一個角？（填「富貴角」或「鵝鑾鼻」）", ans: "富貴角" },
-        { subject: "社會", q: "17世紀時，曾佔領台灣南部並建造熱蘭遮城（安平古堡）的是哪一國人？（填「荷蘭」或「西班牙」）", ans: "荷蘭" },
-        { subject: "社會", q: "台灣本島最南端的岬角是哪一個角？（填「鵝鑾鼻」或「三貂角」）", ans: "鵝鑾鼻" },
-        { subject: "社會", q: "台灣西部平原面積廣大、土壤肥沃，是重要的農業區，例如嘉南平原。請問這主要與哪一種地形有關？（填「平原」或「盆地」）", ans: "平原" },
-        { subject: "社會", q: "清領時期，為了開墾土地與興建水圳，台灣哪一項水利工程在中部地區發揮了重要的灌溉功能？（填「八堡圳」或「石門水庫」）", ans: "八堡圳" },
-        { subject: "社會", q: "台灣四面環海，四周的海域不包含下列哪一個？太平洋、台灣海峽、巴士海峽、日本海？（填「日本海」）", ans: "日本海" },
-        { subject: "社會", q: "在原住民族文化中，紋面傳統與成年禮、勇敢或工藝成就常有關聯，台灣哪一個原住民族群有傳統紋面文化？（填「泰雅族」或「阿美族」）", ans: "泰雅族" },
-        { subject: "社會", q: "台灣中央山脈以東的東部地區，因為山勢陡峭、交通建設較晚開發，早期人口分布較西部稠密還是稀疏？（填「稀疏」或「稠密」）", ans: "稀疏" },
-
-        // --- 自然（8題） ---
-        { subject: "自然", q: "一天當中，太陽在天空中的高度角什麼時候最大？（填「中午」或「早上」）", ans: "中午" },
-        { subject: "自然", q: "小蘇打水滴入紫色高麗菜汁中，顏色會偏向偏紅（酸性）還是偏藍綠（鹼性）？（填「偏藍綠」或「偏紅」）", ans: "偏藍綠" },
-        { subject: "自然", q: "立竿見影時，早上太陽在東方，物體的影子會朝向哪一個方向？（填「西方」或「東方」）", ans: "西方" },
-        { subject: "自然", q: "檸檬汁滴入紫色高麗菜汁中，顏色會偏向偏紅還是偏藍綠？（填「偏紅」或「偏藍綠」）", ans: "偏紅" },
-        { subject: "自然", q: "植物葉片上的氣孔主要分布在葉子的哪一面，以減少水分過度蒸散？（填「下表皮」或「上表皮」）", ans: "下表皮" },
-        { subject: "自然", q: "下列哪一種植物具有「塊根」或「塊莖」等地下儲藏器官，可儲存養分？（填「馬鈴薯」或「仙人掌」）", ans: "馬鈴薯" },
-        { subject: "自然", q: "使用石蕊試紙檢驗水溶液時，藍色石蕊試紙變成紅色，代表該水溶液具有哪一種性質？（填「酸性」或「鹼性」）", ans: "酸性" },
-        { subject: "自然", q: "四季變化中，台灣冬天時太陽在天空中的最高仰角比夏天高還是低？（填「低」或「高」）", ans: "低" }
-      ]
-    }
-  };
-  // =========================================================================
-
-  const todayKey = new Date().toISOString().slice(0, 10);
-  let selectedGradeKey = localStorage.getItem("selectedGrade_" + todayKey) || null;
-  let state = null;
-
-  function initGradeMenu() {
-    const container = document.getElementById("gradeButtonsContainer");
-    container.innerHTML = Object.keys(GRADE_DATA).map(key => `
-      <button class="grade-btn" onclick="selectGrade('${key}')">
-        📘 ${GRADE_DATA[key].label}
-        <span class="grade-sub">${GRADE_DATA[key].desc}</span>
-      </button>
-    `).join("");
-  }
-
-  function selectGrade(gradeKey) {
-    selectedGradeKey = gradeKey;
-    localStorage.setItem("selectedGrade_" + todayKey, gradeKey);
-
-    const storageKey = `dailyChallenge_${todayKey}_${gradeKey}`;
-    state = JSON.parse(localStorage.getItem(storageKey)) || null;
-
-    if (!state) {
-      state = {
-        endTime: Date.now() + QUIZ_DURATION_SECONDS * 1000,
-        cooldownUntil: 0,
-        passed: false,
-        passCode: "",
-        questions: pickBalancedQuestions(GRADE_DATA[gradeKey].questions, QUESTIONS_PER_ROUND)
-      };
-      saveState();
-    }
-
-    document.getElementById("gradeSelectArea").style.display = "none";
-    document.getElementById("taskArea").style.display = "block";
-    document.getElementById("timer").style.display = "block";
-    document.getElementById("currentGradeTitle").textContent = `📝 ${GRADE_DATA[gradeKey].label}`;
-    renderQuiz();
-    updateTimer();
-  }
-
-  function resetGradeSelection() {
-    localStorage.removeItem("selectedGrade_" + todayKey);
-    selectedGradeKey = null;
-    document.getElementById("taskArea").style.display = "none";
-    document.getElementById("timer").style.display = "none";
-    document.getElementById("msgBox").style.display = "none";
-    document.getElementById("gradeSelectArea").style.display = "block";
-  }
-
-  function pickBalancedQuestions(bank, count) {
-    const subjects = ["國語", "數學", "英語", "社會", "自然"];
-    let picked = [];
-    const shuffledBank = [...bank].sort(() => Math.random() - 0.5);
-
-    for (let sub of subjects) {
-      if (picked.length >= count) break;
-      const found = shuffledBank.find(item => item.subject === sub && !picked.includes(item));
-      if (found) picked.push(found);
-    }
-    for (let item of shuffledBank) {
-      if (picked.length >= count) break;
-      if (!picked.includes(item)) picked.push(item);
-    }
-    return picked.sort(() => Math.random() - 0.5);
-  }
-
-  function normalizeAnswer(str) {
-    return str
-      .trim()
-      .toLowerCase()
-      .replace(/[Ａ-Ｚａ-ｚ０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
-  }
-
-  function saveState() {
-    if (!selectedGradeKey || !state) return;
-    localStorage.setItem(`dailyChallenge_${todayKey}_${selectedGradeKey}`, JSON.stringify(state));
-  }
-
-  function getSubjectClass(sub) {
-    if (sub === "英語") return "en";
-    if (sub === "數學") return "math";
-    if (sub === "自然") return "sci";
-    if (sub === "社會") return "soc";
-    return "";
-  }
-
-  function renderQuiz() {
-    const container = document.getElementById("quizContainer");
-    container.innerHTML = state.questions.map((item, idx) => `
-      <div class="question-box">
-        <span class="subject-tag ${getSubjectClass(item.subject)}">${item.subject}</span>
-        <div class="question-text">第 ${idx + 1} 題：${item.q}</div>
-        <input type="text" id="ans_${idx}" placeholder="請輸入答案" autocomplete="off" />
+      <!-- 海上風帆 -->
+      <div class="sailboat">
+        <svg width="86" height="74" viewBox="0 0 86 74">
+          <line x1="42" y1="8" x2="42" y2="54" stroke="#78350f" stroke-width="3" />
+          <polygon points="44,10 74,46 44,46" fill="#fffbeb" stroke="#f59e0b" stroke-width="2" />
+          <polygon points="40,16 16,46 40,46" fill="#fda4af" stroke="#fb7185" stroke-width="2" />
+          <path d="M10,52 L74,52 L64,65 L20,65 Z" fill="#ea580c" />
+        </svg>
       </div>
-    `).join("");
-  }
 
-  function updateTimer() {
-    if (!state || !selectedGradeKey) return;
-    const now = Date.now();
-    const timerEl = document.getElementById("timer");
-    const submitBtn = document.getElementById("submitBtn");
+      <!-- 海上噴水海豚群 -->
+      <div class="dolphin-pod">
+        <div class="dolphin-jump d3">
+          <div class="spray">💦</div>
+          <svg width="54" height="38" viewBox="0 0 64 44">
+            <path d="M8,30 Q18,6 44,14 Q54,17 60,24 Q50,24 44,21 Q30,36 8,30 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="2" />
+            <circle cx="48" cy="17" r="2" fill="#0f172a" />
+          </svg>
+        </div>
+        <div class="dolphin-jump d2">
+          <div class="spray">💦</div>
+          <svg width="64" height="44" viewBox="0 0 64 44">
+            <path d="M8,30 Q18,6 44,14 Q54,17 60,24 Q50,24 44,21 Q30,36 8,30 Z" fill="#7dd3fc" stroke="#0369a1" stroke-width="2" />
+            <circle cx="48" cy="17" r="2" fill="#0f172a" />
+          </svg>
+        </div>
+        <div class="dolphin-jump">
+          <div class="spray">💦</div>
+          <svg width="74" height="50" viewBox="0 0 64 44">
+            <path d="M8,30 Q18,6 44,14 Q54,17 60,24 Q50,24 44,21 Q30,36 8,30 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="2" />
+            <circle cx="48" cy="17" r="2.2" fill="#0f172a" />
+          </svg>
+        </div>
+      </div>
 
-    if (state.passed) {
-      showPassScreen();
-      return;
+      <!-- 高高低低起伏的小島地勢：山邊仙人掌 + 南洋小屋 + 燈塔 + 陽傘躺椅 -->
+      <svg class="island-terrain" viewBox="0 0 1160 250" preserveAspectRatio="none">
+        <!-- 遠方高低起伏山丘（右側山邊） -->
+        <path d="M520,250 Q690,75 855,155 Q990,45 1160,120 L1160,250 Z" fill="#22c55e" />
+        <path d="M650,250 Q820,120 970,180 Q1075,110 1160,155 L1160,250 Z" fill="#15803d" />
+
+        <!-- 左側海岬與起伏丘陵 -->
+        <path d="M0,150 Q150,70 310,145 Q470,95 650,175 Q850,135 1160,185 L1160,250 L0,250 Z" fill="#4ade80" />
+
+        <!-- 前緣金黃沙灘 -->
+        <path d="M0,192 Q240,162 510,196 Q790,168 1160,202 L1160,250 L0,250 Z" fill="#fde68a" />
+
+        <!-- 山邊許多仙人掌（右側山坡） -->
+        <g transform="translate(835, 118)">
+          <rect x="7" y="6" width="8" height="28" rx="4" fill="#16a34a" />
+          <path d="M7,18 L0,18 L0,10" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round" />
+          <path d="M15,15 L22,15 L22,7" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round" />
+        </g>
+        <g transform="translate(915, 102) scale(0.85)">
+          <rect x="7" y="6" width="8" height="28" rx="4" fill="#15803d" />
+          <path d="M7,18 L0,18 L0,10" fill="none" stroke="#15803d" stroke-width="5" stroke-linecap="round" />
+          <path d="M15,15 L22,15 L22,7" fill="none" stroke="#15803d" stroke-width="5" stroke-linecap="round" />
+        </g>
+        <g transform="translate(995, 84) scale(1.08)">
+          <rect x="7" y="6" width="8" height="28" rx="4" fill="#16a34a" />
+          <path d="M7,18 L0,18 L0,10" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round" />
+          <path d="M15,15 L22,15 L22,7" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round" />
+          <circle cx="11" cy="5" r="3" fill="#fb7185" />
+        </g>
+        <g transform="translate(1070, 108) scale(0.78)">
+          <rect x="7" y="6" width="8" height="28" rx="4" fill="#15803d" />
+          <path d="M7,18 L0,18 L0,10" fill="none" stroke="#15803d" stroke-width="5" stroke-linecap="round" />
+        </g>
+
+        <!-- 燈塔（左前方海岬高處） -->
+        <g transform="translate(128, 62)">
+          <polygon points="14,18 28,18 33,82 9,82" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
+          <polygon points="16,34 26,34 28,48 14,48" fill="#fb7185" />
+          <polygon points="13,58 29,58 31,72 11,72" fill="#fb7185" />
+          <rect x="15" y="10" width="12" height="9" fill="#fde047" />
+          <polygon points="12,10 21,0 30,10" fill="#e11d48" />
+        </g>
+
+        <!-- 一棟一棟南洋風格度假小屋（茅草屋頂＋木造牆面） -->
+        <g transform="translate(275, 118)">
+          <rect x="6" y="20" width="38" height="24" rx="3" fill="#d97706" />
+          <polygon points="0,22 25,4 50,22" fill="#facc15" stroke="#ca8a04" stroke-width="2" />
+          <rect x="20" y="29" width="10" height="15" fill="#78350f" />
+        </g>
+        <g transform="translate(430, 126) scale(0.92)">
+          <rect x="6" y="20" width="38" height="24" rx="3" fill="#b45309" />
+          <polygon points="0,22 25,4 50,22" fill="#fde047" stroke="#eab308" stroke-width="2" />
+          <rect x="20" y="29" width="10" height="15" fill="#78350f" />
+        </g>
+        <g transform="translate(615, 134) scale(0.88)">
+          <rect x="6" y="20" width="38" height="24" rx="3" fill="#d97706" />
+          <polygon points="0,22 25,4 50,22" fill="#facc15" stroke="#ca8a04" stroke-width="2" />
+          <rect x="20" y="29" width="10" height="15" fill="#78350f" />
+        </g>
+
+        <!-- 沙灘陽傘與躺椅 -->
+        <g transform="translate(345, 174)">
+          <line x1="22" y1="6" x2="22" y2="28" stroke="#78350f" stroke-width="2.5" />
+          <path d="M2,12 Q22,-4 42,12 Z" fill="#fb7185" />
+          <path d="M12,12 Q22,-3 32,12 Z" fill="#fef08a" />
+          <!-- 躺椅 -->
+          <line x1="34" y1="24" x2="58" y2="18" stroke="#f97316" stroke-width="3" stroke-linecap="round" />
+          <line x1="38" y1="24" x2="36" y2="29" stroke="#9a3412" stroke-width="2" />
+          <line x1="54" y1="19" x2="56" y2="29" stroke="#9a3412" stroke-width="2" />
+        </g>
+
+        <g transform="translate(730, 178)">
+          <line x1="22" y1="6" x2="22" y2="28" stroke="#78350f" stroke-width="2.5" />
+          <path d="M2,12 Q22,-4 42,12 Z" fill="#38bdf8" />
+          <path d="M12,12 Q22,-3 32,12 Z" fill="#ffffff" />
+          <line x1="34" y1="24" x2="58" y2="18" stroke="#eab308" stroke-width="3" stroke-linecap="round" />
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 前景任務闖關卡片 -->
+  <div class="app-shell">
+    <div class="island-card">
+      <header>
+        <h1>🏝️ 海豚灣小島闖關</h1>
+        <div id="timer" class="timer" style="display:none;">05:00</div>
+      </header>
+
+      <div class="island-mini-banner">
+        <span>🐬 海豚群＆風帆航行中</span>
+        <span>🗼 燈塔・🛖 南洋小屋・🌵 山邊仙人掌</span>
+      </div>
+
+      <!-- 步驟一：年級選擇畫面 -->
+      <div id="gradeSelectArea" class="grade-select-area">
+        <h2 style="font-size:1.08rem; margin:0 0 14px; color:#0369a1;">🌊 歡迎登島！請選擇今天要挑戰的年級課程：</h2>
+        <div id="gradeButtonsContainer"></div>
+      </div>
+
+      <!-- 步驟二：任務作答區 -->
+      <div id="taskArea" style="display:none;">
+        <div class="section-title">
+          <span id="currentGradeTitle">📝 第一關：限時腦力測驗</span>
+          <button class="switch-grade-btn" onclick="resetGradeSelection()">重選年級</button>
+        </div>
+        <div id="quizContainer"></div>
+
+        <div class="section-title">⛱️ 第二關：今日作業與生活清單</div>
+        <label class="checklist-item"><input type="checkbox" class="hw-check" /> 學校功課已全部寫完並檢查</label>
+        <label class="checklist-item"><input type="checkbox" class="hw-check" /> 聯絡簿已給家長簽名</label>
+        <label class="checklist-item"><input type="checkbox" class="hw-check" /> 明天上學書包與水壺已整理好</label>
+
+        <button id="submitBtn" class="btn" onclick="checkAndUnlock()">完成闖關・解鎖遊戲</button>
+        <div id="msgBox" class="alert"></div>
+      </div>
+
+      <!-- 步驟三：通關成功畫面 -->
+      <div id="passArea" class="pass-card">
+        <div style="font-size: 3.1rem;">🐬🎉🏝️</div>
+        <h2 style="margin:6px 0; color:#0f766e;">海島任務大成功！</h2>
+        <div id="passCode" class="pass-badge"></div>
+        <p style="margin:6px 0;">在陽傘躺椅旁休息一下，遊戲權限已準備解鎖！</p>
+        <div id="webhookStatus" class="webhook-status">正在連線 MacroDroid 解除鎖定...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= 家長核心設定區 =================
+    const MACRODROID_WEBHOOK_URL = "YOUR_MACRODROID_WEBHOOK_URL"; // 貼上 MacroDroid Webhook 網址
+    const QUIZ_DURATION_SECONDS = 300; // 測驗限時（秒），預設 300 秒 = 5 分鐘
+    const COOLDOWN_SECONDS = 60;       // 超時冷卻時間（秒）
+    const QUESTIONS_PER_ROUND = 6;     // 每次測驗抽幾題（預設 6 題，涵蓋各科）
+
+    // =========================================================================
+    // 【分年級題庫區】共 80 題（二年級上 40 題 + 五年級上 40 題）
+    // 未來升年級時，只要在 GRADE_DATA 裡複製一個區塊貼上即可擴充！
+    // =========================================================================
+    const GRADE_DATA = {
+      "grade2_1": {
+        label: "國小二年級（上學期）",
+        desc: "國語字詞、二位數加減與乘法基礎、英語拼讀對話、生活自然常識（共40題）",
+        questions: [
+          { subject: "國語", q: "「明」這個字的部首是什麼？（請填國字）", ans: "日" },
+          { subject: "國語", q: "請填入正確量詞：一（ ）白雲飄在天空中。（填「朵」或「條」）", ans: "朵" },
+          { subject: "國語", q: "「休」的部首是人部，總共有幾畫？（請填數字）", ans: "6" },
+          { subject: "國語", q: "請填入正確量詞：一（ ）美麗的彩虹。（填「道」或「片」）", ans: "道" },
+          { subject: "國語", q: "「晴」這個字左邊是日部，右邊是「青」，請問它是形聲字還是象形字？（填「形聲字」或「象形字」）", ans: "形聲字" },
+          { subject: "國語", q: "「開」的反義詞是什麼？（填「關」或「走」）", ans: "關" },
+          { subject: "國語", q: "「快樂」的反義詞是什麼？（填「難過」或「開心」）", ans: "難過" },
+          { subject: "國語", q: "請填入正確量詞：一（ ）香甜的西瓜。（填「顆」或「張」）", ans: "顆" },
+
+          { subject: "數學", q: "小明有 48 元，買鉛筆花掉 19 元，還剩下幾元？（填數字）", ans: "29" },
+          { subject: "數學", q: "1 公尺等於幾公分？（填數字）", ans: "100" },
+          { subject: "數學", q: "一隻青蛙有 4 條腿，5 隻青蛙一共有幾條腿？（填數字）", ans: "20" },
+          { subject: "數學", q: "35 + 27 等於多少？（填數字）", ans: "62" },
+          { subject: "數學", q: "80 - 34 等於多少？（填數字）", ans: "46" },
+          { subject: "數學", q: "一盤有 3 顆蘋果，6 盤一共有幾顆蘋果？（填數字）", ans: "18" },
+          { subject: "數學", q: "2 公尺 30 公分等於幾公分？（填數字）", ans: "230" },
+          { subject: "數學", q: "每個人分 2 枝彩色筆，7 個人需要幾枝彩色筆？（填數字）", ans: "14" },
+
+          { subject: "英語", q: "【單字拼讀】「豬」的英文是 p - i - _，請拼出完整單字：", ans: "pig" },
+          { subject: "英語", q: "【單字拼讀】「書包」的英文是 b - _ - g，請拼出完整單字：", ans: "bag" },
+          { subject: "英語", q: "【單字拼讀】「狗」的英文是 d - _ - g，請拼出完整單字：", ans: "dog" },
+          { subject: "英語", q: "【單字拼讀】「太陽」的英文是 s - _ - n，請拼出完整單字：", ans: "sun" },
+          { subject: "英語", q: "【課文對話】A: How are you?\nB: I am ______, thank you.（我很好，請填 fine 或 five）", ans: "fine" },
+          { subject: "英語", q: "【課文對話】A: What is your name?\nB: My ______ is Tom.（請填入單字）", ans: "name" },
+          { subject: "英語", q: "【課文對話】A: Nice to meet you.\nB: Nice to meet you, ______.（也，請填 too 或 two）", ans: "too" },
+          { subject: "英語", q: "【課文對話】A: What color is it?\nB: It is ______.（紅色，請拼出英文顏色單字）", ans: "red" },
+
+          { subject: "社會", q: "爸爸的哥哥，我們應該稱呼他為什麼？（填「伯父」或「叔叔」）", ans: "伯父" },
+          { subject: "社會", q: "在圖書館看書時應該保持安靜還是大聲說話？（填「安靜」或「大聲」）", ans: "安靜" },
+          { subject: "社會", q: "過馬路時，看到行人號誌小綠人閃爍時，應該加快腳步通過還是停下來？（填「加快腳步通過」或「停下來」）", ans: "停下來" },
+          { subject: "社會", q: "垃圾分類時，喝完的寶特瓶應該丟進資源回收還是廚餘？（填「資源回收」或「廚餘」）", ans: "資源回收" },
+          { subject: "社會", q: "媽媽的弟弟，我們應該稱呼他為什麼？（填「舅舅」或「姑丈」）", ans: "舅舅" },
+          { subject: "社會", q: "在教室裡跟同學發生爭吵時，應該先冷靜溝通還是動手打人？（填「冷靜溝通」或「動手打人」）", ans: "冷靜溝通" },
+          { subject: "社會", q: "遇到緊急救護需要叫救護車時，台灣應該撥打哪一支電話？（填數字）", ans: "119" },
+          { subject: "社會", q: "使用完公用物品後，應該物歸原位還是隨手亂放？（填「物歸原位」或「隨手亂放」）", ans: "物歸原位" },
+
+          { subject: "自然", q: "磁鐵的 N 極靠近另一個磁鐵的 N 極，會互相吸引還是排斥？（填「吸引」或「排斥」）", ans: "排斥" },
+          { subject: "自然", q: "大肚魚是生小魚（胎生）還是生魚卵（卵生）？（填「生小魚」或「生魚卵」）", ans: "生小魚" },
+          { subject: "自然", q: "磁鐵的 N 極靠近 S 極，會互相吸引還是排斥？（填「吸引」或「排斥」）", ans: "吸引" },
+          { subject: "自然", q: "吹泡泡時，泡泡表面會看到彩色的光，是因為陽光的折射還是吸收？（填「折射」或「吸收」）", ans: "折射" },
+          { subject: "自然", q: "蝴蝶的一生會經過卵、幼蟲、蛹和成蟲，這種變化稱為完全變態還是不完全變態？（填「完全變態」或「不完全變態」）", ans: "完全變態" },
+          { subject: "自然", q: "硬幣、鐵釘和橡皮擦中，哪一種會被磁鐵吸住？（填「鐵釘」或「橡皮擦」）", ans: "鐵釘" },
+          { subject: "自然", q: "植物需要陽光、空氣和水才能健康長大，通常植物的哪一個部位負責吸收水分？（填「根」或「花」）", ans: "根" },
+          { subject: "自然", q: "下列哪一種聲音聽起來比較高亢？大鼓還是三角鐵？（填「三角鐵」或「大鼓」）", ans: "三角鐵" }
+        ]
+      },
+
+      "grade5_1": {
+        label: "國小五年級（上學期）",
+        desc: "國語成語修辭、因數倍數與面積、英語句型對話拼讀、台灣史地、自然科學（共40題）",
+        questions: [
+          { subject: "國語", q: "成語填空：畫（ ）添足，比喻多此一舉。（請填國字）", ans: "蛇" },
+          { subject: "國語", q: "「太陽公公露出了溫暖的微笑」這句話使用了哪一種修辭法？（填「擬人」或「誇飾」）", ans: "擬人" },
+          { subject: "國語", q: "「按部就班」的「部」字，字義是指步驟、門類，請問有沒有寫錯別字？（填「沒有」或「有」）", ans: "沒有" },
+          { subject: "國語", q: "「他的聲音大得把屋頂都要震破了」這句話使用了哪一種修辭法？（填「誇飾」或「譬喻」）", ans: "誇飾" },
+          { subject: "國語", q: "成語填空：一舉兩（ ），形容做一件事同時得到兩種好處。（請填國字）", ans: "得" },
+          { subject: "國語", q: "「秋天的楓葉像一團燃燒的火球」使用了哪一種修辭法？（填「譬喻」或「排比」）", ans: "譬喻" },
+          { subject: "國語", q: "「再接再厲」的「厲」字，原本是指磨刀石，這裡有寫錯別字嗎？（填「沒有」或「有」）", ans: "沒有" },
+          { subject: "國語", q: "成語填空：半途而（ ），比喻事情做到一半就停止。（請填國字）", ans: "廢" },
+
+          { subject: "數學", q: "18 和 24 的最大公因數是多少？（填數字）", ans: "6" },
+          { subject: "數學", q: "一個三角形的底是 10 公分，高是 6 公分，面積是多少平方公分？（填數字）", ans: "30" },
+          { subject: "數學", q: "計算異分母分數加法：1/2 + 1/4 = ?（請用斜線表示，例如 3/4）", ans: "3/4" },
+          { subject: "數學", q: "6 和 8 的最小公倍數是多少？（填數字）", ans: "24" },
+          { subject: "數學", q: "一個平行四邊形的底是 12 公分，高是 5 公分，面積是多少平方公分？（填數字）", ans: "60" },
+          { subject: "數學", q: "計算異分母分數減法：3/4 - 1/2 = ?（請用斜線表示）", ans: "1/4" },
+          { subject: "數學", q: "一個梯形的上底 4 公分、下底 6 公分、高 5 公分，面積是多少平方公分？（填數字）", ans: "25" },
+          { subject: "數學", q: "在 1 到 30 的整數中，同時是 3 和 5 的倍數共有幾個？（填數字）", ans: "2" },
+
+          { subject: "英語", q: "【單字拼讀】「星期三」的英文單字拼寫為 W-e-d-n-e-s-d-a-y，請完整拼寫一次：", ans: "wednesday" },
+          { subject: "英語", q: "【單字拼讀】發音規則 ch 常發 /tʃ/ 音，「老師」的英文 tea____er 中間缺哪兩個字母？", ans: "ch" },
+          { subject: "英語", q: "【單字拼讀】「雨傘」的英文單字拼寫為 u-m-b-r-e-l-l-a，請完整拼寫一次：", ans: "umbrella" },
+          { subject: "英語", q: "【單字拼讀】發音規則 ph 常發 /f/ 音，「電話」的英文 ____one 開頭缺哪兩個字母？", ans: "ph" },
+          { subject: "英語", q: "【課文對話】A: Where are you going?\nB: I am going to the ______ to borrow books.（去圖書館借書，請拼出單字）", ans: "library" },
+          { subject: "英語", q: "【課文對話】A: What time do you get up?\nB: I get up ______ 7:00.（在七點，請填介系詞 at 或 on）", ans: "at" },
+          { subject: "英語", q: "【課文對話】A: How much is the jacket?\nB: It's five ______ dollars.（五百元，請填 hundred 或 thousand）", ans: "hundred" },
+          { subject: "英語", q: "【課文對話】A: Do you want some juice?\nB: Yes, ______.（好啊／請給我，請填 please）", ans: "please" },
+
+          { subject: "社會", q: "台灣本島最北端的岬角是哪一個角？（填「富貴角」或「鵝鑾鼻」）", ans: "富貴角" },
+          { subject: "社會", q: "17世紀時，曾佔領台灣南部並建造熱蘭遮城（安平古堡）的是哪一國人？（填「荷蘭」或「西班牙」）", ans: "荷蘭" },
+          { subject: "社會", q: "台灣本島最南端的岬角是哪一個角？（填「鵝鑾鼻」或「三貂角」）", ans: "鵝鑾鼻" },
+          { subject: "社會", q: "台灣西部平原面積廣大、土壤肥沃，是重要的農業區，例如嘉南平原。請問這主要與哪一種地形有關？（填「平原」或「盆地」）", ans: "平原" },
+          { subject: "社會", q: "清領時期，為了開墾土地與興建水圳，台灣哪一項水利工程在中部地區發揮了重要的灌溉功能？（填「八堡圳」或「石門水庫」）", ans: "八堡圳" },
+          { subject: "社會", q: "台灣四面環海，四周的海域不包含下列哪一個？太平洋、台灣海峽、巴士海峽、日本海？（填「日本海」）", ans: "日本海" },
+          { subject: "社會", q: "在原住民族文化中，紋面傳統與成年禮、勇敢或工藝成就常有關聯，台灣哪一個原住民族群有傳統紋面文化？（填「泰雅族」或「阿美族」）", ans: "泰雅族" },
+          { subject: "社會", q: "台灣中央山脈以東的東部地區，因為山勢陡峭、交通建設較晚開發，早期人口分布較西部稠密還是稀疏？（填「稀疏」或「稠密」）", ans: "稀疏" },
+
+          { subject: "自然", q: "一天當中，太陽在天空中的高度角什麼時候最大？（填「中午」或「早上」）", ans: "中午" },
+          { subject: "自然", q: "小蘇打水滴入紫色高麗菜汁中，顏色會偏向偏紅（酸性）還是偏藍綠（鹼性）？（填「偏藍綠」或「偏紅」）", ans: "偏藍綠" },
+          { subject: "自然", q: "立竿見影時，早上太陽在東方，物體的影子會朝向哪一個方向？（填「西方」或「東方」）", ans: "西方" },
+          { subject: "自然", q: "檸檬汁滴入紫色高麗菜汁中，顏色會偏向偏紅還是偏藍綠？（填「偏紅」或「偏藍綠」）", ans: "偏紅" },
+          { subject: "自然", q: "植物葉片上的氣孔主要分布在葉子的哪一面，以減少水分過度蒸散？（填「下表皮」或「上表皮」）", ans: "下表皮" },
+          { subject: "自然", q: "下列哪一種植物具有「塊根」或「塊莖」等地下儲藏器官，可儲存養分？（填「馬鈴薯」或「仙人掌」）", ans: "馬鈴薯" },
+          { subject: "自然", q: "使用石蕊試紙檢驗水溶液時，藍色石蕊試紙變成紅色，代表該水溶液具有哪一種性質？（填「酸性」或「鹼性」）", ans: "酸性" },
+          { subject: "自然", q: "四季變化中，台灣冬天時太陽在天空中的最高仰角比夏天高還是低？（填「低」或「高」）", ans: "低" }
+        ]
+      }
+    };
+    // =========================================================================
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    let selectedGradeKey = localStorage.getItem("selectedGrade_" + todayKey) || null;
+    let state = null;
+
+    function initGradeMenu() {
+      const container = document.getElementById("gradeButtonsContainer");
+      container.innerHTML = Object.keys(GRADE_DATA).map(key => `
+        <button class="grade-btn" onclick="selectGrade('${key}')">
+          🌴 ${GRADE_DATA[key].label}
+          <span class="grade-sub">${GRADE_DATA[key].desc}</span>
+        </button>
+      `).join("");
     }
 
-    if (state.cooldownUntil > now) {
-      const cdLeft = Math.ceil((state.cooldownUntil - now) / 1000);
-      timerEl.textContent = `冷卻 ${cdLeft}s`;
-      timerEl.classList.add("warning");
-      submitBtn.disabled = true;
-      showError(`⏳ 時間到，請冷卻 ${cdLeft} 秒後再重新抽題挑戰！`);
-      return;
-    } else if (state.cooldownUntil !== 0 && state.cooldownUntil <= now) {
-      state.cooldownUntil = 0;
-      state.endTime = Date.now() + QUIZ_DURATION_SECONDS * 1000;
-      state.questions = pickBalancedQuestions(GRADE_DATA[selectedGradeKey].questions, QUESTIONS_PER_ROUND);
-      saveState();
+    function selectGrade(gradeKey) {
+      selectedGradeKey = gradeKey;
+      localStorage.setItem("selectedGrade_" + todayKey, gradeKey);
+
+      const storageKey = `dailyChallenge_${todayKey}_${gradeKey}`;
+      state = JSON.parse(localStorage.getItem(storageKey)) || null;
+
+      if (!state) {
+        state = {
+          endTime: Date.now() + QUIZ_DURATION_SECONDS * 1000,
+          cooldownUntil: 0,
+          passed: false,
+          passCode: "",
+          questions: pickBalancedQuestions(GRADE_DATA[gradeKey].questions, QUESTIONS_PER_ROUND)
+        };
+        saveState();
+      }
+
+      document.getElementById("gradeSelectArea").style.display = "none";
+      document.getElementById("taskArea").style.display = "block";
+      document.getElementById("timer").style.display = "block";
+      document.getElementById("currentGradeTitle").textContent = `📝 ${GRADE_DATA[gradeKey].label}`;
       renderQuiz();
+      updateTimer();
+    }
+
+    function resetGradeSelection() {
+      localStorage.removeItem("selectedGrade_" + todayKey);
+      selectedGradeKey = null;
+      document.getElementById("taskArea").style.display = "none";
+      document.getElementById("timer").style.display = "none";
       document.getElementById("msgBox").style.display = "none";
-      submitBtn.disabled = false;
+      document.getElementById("gradeSelectArea").style.display = "block";
     }
 
-    const left = Math.max(0, Math.ceil((state.endTime - now) / 1000));
-    const mins = String(Math.floor(left / 60)).padStart(2, "0");
-    const secs = String(left % 60).padStart(2, "0");
-    timerEl.textContent = `${mins}:${secs}`;
+    function pickBalancedQuestions(bank, count) {
+      const subjects = ["國語", "數學", "英語", "社會", "自然"];
+      let picked = [];
+      const shuffledBank = [...bank].sort(() => Math.random() - 0.5);
 
-    if (left <= 30) timerEl.classList.add("warning");
-    else timerEl.classList.remove("warning");
+      for (let sub of subjects) {
+        if (picked.length >= count) break;
+        const found = shuffledBank.find(item => item.subject === sub && !picked.includes(item));
+        if (found) picked.push(found);
+      }
+      for (let item of shuffledBank) {
+        if (picked.length >= count) break;
+        if (!picked.includes(item)) picked.push(item);
+      }
+      return picked.sort(() => Math.random() - 0.5);
+    }
 
-    if (left === 0) {
-      state.cooldownUntil = Date.now() + COOLDOWN_SECONDS * 1000;
+    function normalizeAnswer(str) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[Ａ-Ｚａ-ｚ０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+    }
+
+    function saveState() {
+      if (!selectedGradeKey || !state) return;
+      localStorage.setItem(`dailyChallenge_${todayKey}_${selectedGradeKey}`, JSON.stringify(state));
+    }
+
+    function getSubjectClass(sub) {
+      if (sub === "英語") return "en";
+      if (sub === "數學") return "math";
+      if (sub === "自然") return "sci";
+      if (sub === "社會") return "soc";
+      return "";
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById("quizContainer");
+      container.innerHTML = state.questions.map((item, idx) => `
+        <div class="question-box">
+          <span class="subject-tag ${getSubjectClass(item.subject)}">${item.subject}</span>
+          <div class="question-text">第 ${idx + 1} 題：${item.q}</div>
+          <input type="text" id="ans_${idx}" placeholder="請輸入答案" autocomplete="off" />
+        </div>
+      `).join("");
+    }
+
+    function updateTimer() {
+      if (!state || !selectedGradeKey) return;
+      const now = Date.now();
+      const timerEl = document.getElementById("timer");
+      const submitBtn = document.getElementById("submitBtn");
+
+      if (state.passed) {
+        showPassScreen();
+        return;
+      }
+
+      if (state.cooldownUntil > now) {
+        const cdLeft = Math.ceil((state.cooldownUntil - now) / 1000);
+        timerEl.textContent = `冷卻 ${cdLeft}s`;
+        timerEl.classList.add("warning");
+        submitBtn.disabled = true;
+        showError(`⏳ 時間到，請冷卻 ${cdLeft} 秒後再重新抽題挑戰！`);
+        return;
+      } else if (state.cooldownUntil !== 0 && state.cooldownUntil <= now) {
+        state.cooldownUntil = 0;
+        state.endTime = Date.now() + QUIZ_DURATION_SECONDS * 1000;
+        state.questions = pickBalancedQuestions(GRADE_DATA[selectedGradeKey].questions, QUESTIONS_PER_ROUND);
+        saveState();
+        renderQuiz();
+        document.getElementById("msgBox").style.display = "none";
+        submitBtn.disabled = false;
+      }
+
+      const left = Math.max(0, Math.ceil((state.endTime - now) / 1000));
+      const mins = String(Math.floor(left / 60)).padStart(2, "0");
+      const secs = String(left % 60).padStart(2, "0");
+      timerEl.textContent = `${mins}:${secs}`;
+
+      if (left <= 30) timerEl.classList.add("warning");
+      else timerEl.classList.remove("warning");
+
+      if (left === 0) {
+        state.cooldownUntil = Date.now() + COOLDOWN_SECONDS * 1000;
+        saveState();
+      }
+    }
+
+    function showError(msg) {
+      const box = document.getElementById("msgBox");
+      box.textContent = msg;
+      box.className = "alert error";
+    }
+
+    function checkAndUnlock() {
+      for (let i = 0; i < state.questions.length; i++) {
+        const userVal = normalizeAnswer(document.getElementById(`ans_${i}`).value);
+        const correctVal = normalizeAnswer(state.questions[i].ans);
+        if (userVal !== correctVal) {
+          showError(`❌ 第 ${i + 1} 題（${state.questions[i].subject}）答錯囉！請重新檢查後再試。`);
+          return;
+        }
+      }
+
+      const checks = document.querySelectorAll(".hw-check");
+      for (let chk of checks) {
+        if (!chk.checked) {
+          showError("⚠️ 還有作業或生活清單沒有勾選完成喔！");
+          return;
+        }
+      }
+
+      const randNum = Math.floor(100 + Math.random() * 900);
+      state.passed = true;
+      state.passCode = `${todayKey.slice(5)} PASS #${randNum}`;
       saveState();
+      showPassScreen();
+      triggerMacroDroidWebhook();
     }
-  }
 
-  function showError(msg) {
-    const box = document.getElementById("msgBox");
-    box.textContent = msg;
-    box.className = "alert error";
-  }
+    function showPassScreen() {
+      document.getElementById("gradeSelectArea").style.display = "none";
+      document.getElementById("taskArea").style.display = "none";
+      document.getElementById("timer").style.display = "none";
+      document.getElementById("passArea").style.display = "block";
+      document.getElementById("passCode").textContent = state.passCode;
+    }
 
-  function checkAndUnlock() {
-    for (let i = 0; i < state.questions.length; i++) {
-      const userVal = normalizeAnswer(document.getElementById(`ans_${i}`).value);
-      const correctVal = normalizeAnswer(state.questions[i].ans);
-      if (userVal !== correctVal) {
-        showError(`❌ 第 ${i + 1} 題（${state.questions[i].subject}）答錯囉！請重新檢查後再試。`);
+    async function triggerMacroDroidWebhook() {
+      const statusEl = document.getElementById("webhookStatus");
+      if (!MACRODROID_WEBHOOK_URL || MACRODROID_WEBHOOK_URL.includes("YOUR_MACRODROID")) {
+        statusEl.textContent = "⚠️ 尚未設定 Webhook 網址（目前為測試模式）";
         return;
+      }
+
+      try {
+        await fetch(MACRODROID_WEBHOOK_URL, { method: "GET", mode: "no-cors" });
+        statusEl.textContent = "✅ 已成功發送解鎖指令至手機！";
+        statusEl.style.color = "#059669";
+      } catch (err) {
+        statusEl.textContent = "❌ 網路連線異常，請確認手機已連上 Wi-Fi 或行動網路後重新整理頁面。";
+        statusEl.style.color = "#dc2626";
       }
     }
 
-    const checks = document.querySelectorAll(".hw-check");
-    for (let chk of checks) {
-      if (!chk.checked) {
-        showError("⚠️ 還有作業或生活清單沒有勾選完成喔！");
-        return;
-      }
+    initGradeMenu();
+    if (selectedGradeKey && GRADE_DATA[selectedGradeKey]) {
+      selectGrade(selectedGradeKey);
     }
-
-    const randNum = Math.floor(100 + Math.random() * 900);
-    state.passed = true;
-    state.passCode = `${todayKey.slice(5)} PASS #${randNum}`;
-    saveState();
-    showPassScreen();
-    triggerMacroDroidWebhook();
-  }
-
-  function showPassScreen() {
-    document.getElementById("gradeSelectArea").style.display = "none";
-    document.getElementById("taskArea").style.display = "none";
-    document.getElementById("timer").style.display = "none";
-    document.getElementById("passArea").style.display = "block";
-    document.getElementById("passCode").textContent = state.passCode;
-  }
-
-  async function triggerMacroDroidWebhook() {
-    const statusEl = document.getElementById("webhookStatus");
-    if (!MACRODROID_WEBHOOK_URL || MACRODROID_WEBHOOK_URL.includes("YOUR_MACRODROID")) {
-      statusEl.textContent = "⚠️ 尚未設定 Webhook 網址（目前為測試模式）";
-      return;
-    }
-
-    try {
-      await fetch(MACRODROID_WEBHOOK_URL, { method: "GET", mode: "no-cors" });
-      statusEl.textContent = "✅ 已成功發送解鎖指令至手機！";
-      statusEl.style.color = "#059669";
-    } catch (err) {
-      statusEl.textContent = "❌ 網路連線異常，請確認手機已連上 Wi-Fi 或行動網路後重新整理頁面。";
-      statusEl.style.color = "#dc2626";
-    }
-  }
-
-  initGradeMenu();
-  if (selectedGradeKey && GRADE_DATA[selectedGradeKey]) {
-    selectGrade(selectedGradeKey);
-  }
-  setInterval(updateTimer, 1000);
-</script>
-
+    setInterval(updateTimer, 1000);
+  </script>
 </body>
 </html>
