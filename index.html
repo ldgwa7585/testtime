@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>每日課業通關挑戰（80題全科擴充版）</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #10b981;
+      --danger: #ef4444;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #1f2937;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; padding: 16px; background: var(--bg); color: var(--text);
+      display: flex; justify-content: center; align-items: flex-start; min-height: 100vh;
+    }
+    .container {
+      width: 100%; max-width: 520px; background: var(--card);
+      border-radius: 16px; padding: 22px; box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 2px solid #e5e7eb; padding-bottom: 12px; margin-bottom: 18px;
+    }
+    h1 { font-size: 1.2rem; margin: 0; color: var(--primary); }
+    .timer {
+      font-size: 1.15rem; font-weight: 700; padding: 6px 14px;
+      border-radius: 999px; background: #eef2ff; color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .timer.warning { background: #fee2e2; color: var(--danger); animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.6; } }
+
+    .grade-select-area { text-align: center; padding: 16px 0; }
+    .grade-btn {
+      display: block; width: 100%; padding: 16px; margin-bottom: 12px;
+      border: 2px solid #e0e7ff; border-radius: 12px; background: #f8fafc;
+      color: var(--text); font-size: 1.1rem; font-weight: 700; cursor: pointer;
+      transition: all 0.2s; text-align: left;
+    }
+    .grade-btn:hover { border-color: var(--primary); background: #eef2ff; color: var(--primary); }
+    .grade-sub { display: block; font-size: 0.85rem; font-weight: 400; color: #6b7280; margin-top: 4px; }
+
+    .section-title { font-size: 1rem; font-weight: 700; margin: 18px 0 10px; display: flex; justify-content: space-between; align-items: center; }
+    .switch-grade-btn { font-size: 0.8rem; color: #6b7280; background: none; border: 1px solid #d1d5db; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+    .question-box {
+      background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px;
+      padding: 14px; margin-bottom: 12px;
+    }
+    .subject-tag {
+      display: inline-block; font-size: 0.75rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 6px; margin-bottom: 6px;
+      background: #e0e7ff; color: #3730a3;
+    }
+    .subject-tag.en { background: #fef3c7; color: #92400e; }
+    .subject-tag.math { background: #dbeafe; color: #1e40af; }
+    .subject-tag.sci { background: #d1fae5; color: #065f46; }
+    .subject-tag.soc { background: #fce7f3; color: #9d174d; }
+
+    .question-text { font-weight: 600; margin-bottom: 8px; line-height: 1.45; white-space: pre-line; }
+    input[type="text"] {
+      width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem;
+    }
+    .checklist-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      background: #f9fafb; border-radius: 8px; margin-bottom: 8px; cursor: pointer;
+    }
+    .checklist-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 10px;
+      background: var(--primary); color: white; font-size: 1.05rem; font-weight: 700;
+      cursor: pointer; margin-top: 16px; transition: background 0.2s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .alert { padding: 12px; border-radius: 8px; margin-top: 14px; font-size: 0.95rem; display: none; }
+    .alert.error { background: #fee2e2; color: #991b1b; display: block; }
+    .pass-card { text-align: center; padding: 24px 12px; display: none; }
+    .pass-badge {
+      display: inline-block; background: #d1fae5; color: #065f46;
+      font-weight: 800; font-size: 1.4rem; padding: 10px 20px; border-radius: 12px; margin: 12px 0;
+    }
+    .webhook-status { font-size: 0.85rem; color: #6b7280; margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🎯 每日課業通關挑戰</h1>
+    <div id="timer" class="timer" style="display:none;">05:00</div>
+  </header>
+
+  <div id="gradeSelectArea" class="grade-select-area">
+    <h2 style="font-size:1.1rem; margin-bottom:16px;">👋 請選擇今天要挑戰的年級課程：</h2>
+    <div id="gradeButtonsContainer"></div>
+  </div>
+
+  <div id="taskArea" style="display:none;">
+    <div class="section-title">
+      <span id="currentGradeTitle">📝 第一關：限時腦力測驗</span>
+      <button class="switch-grade-btn" onclick="resetGradeSelection()">重選年級</button>
+    </div>
+    <div id="quizContainer"></div>
+
+    <div class="section-title">🎒 第二關：今日作業與生活清單</div>
+    <label class="checklist-item"><input type="checkbox" class="hw-check" /> 學校功課已全部寫完並檢查</label>
+    <label class="checklist-item"><input type="checkbox" class="hw-check" /> 聯絡簿已給家長簽名</label>
+    <label class="checklist-item"><input type="checkbox" class="hw-check" /> 明天上學書包與水壺已整理好</label>
+
+    <button id="submitBtn" class="btn" onclick="checkAndUnlock()">驗證答案並解鎖遊戲</button>
+    <div id="msgBox" class="alert"></div>
+  </div>
+
+  <div id="passArea" class="pass-card">
+    <div style="font-size: 3rem;">🎉</div>
+    <h2>今日任務已通關！</h2>
+    <div id="passCode" class="pass-badge"></div>
+    <p>遊戲權限已自動開啟，請遵守約定的遊玩時間喔！</p>
+    <div id="webhookStatus" class="webhook-status">正在連線 MacroDroid 解除鎖定...</div>
+  </div>
+</div>
+
+<script>
+  // ================= 家長核心設定區 =================
+  const MACRODROID_WEBHOOK_URL = "YOUR_MACRODROID_WEBHOOK_URL"; // 貼上 MacroDroid Webhook 網址
+  const QUIZ_DURATION_SECONDS = 300; // 測驗限時（秒），預設 300 秒 = 5 分鐘
+  const COOLDOWN_SECONDS = 60;       // 超時冷卻時間（秒）
+  const QUESTIONS_PER_ROUND = 6;     // 每次測驗抽幾題（預設 6 題，涵蓋各科）
+
+  // =========================================================================
+  // 【分年級題庫區】共 80 題（二年級上 40 題 + 五年級上 40 題）
+  // 未來升年級時，只要在 GRADE_DATA 裡複製一個區塊貼上即可擴充！
+  // =========================================================================
+  const GRADE_DATA = {
+    "grade2_1": {
+      label: "國小二年級（上學期）",
+      desc: "國語字詞、二位數加減與乘法基礎、英語拼讀對話、生活自然常識（共40題）",
+      questions: [
+        // --- 國語（8題） ---
+        { subject: "國語", q: "「明」這個字的部首是什麼？（請填國字）", ans: "日" },
+        { subject: "國語", q: "請填入正確量詞：一（ ）白雲飄在天空中。（填「朵」或「條」）", ans: "朵" },
+        { subject: "國語", q: "「休」的部首是人部，總共有幾畫？（請填數字）", ans: "6" },
+        { subject: "國語", q: "請填入正確量詞：一（ ）美麗的彩虹。（填「道」或「片」）", ans: "道" },
+        { subject: "國語", q: "「晴」這個字左邊是日部，右邊是「青」，請問它是形聲字還是象形字？（填「形聲字」或「象形字」）", ans: "形聲字" },
+        { subject: "國語", q: "「開」的反義詞是什麼？（填「關」或「走」）", ans: "關" },
+        { subject: "國語", q: "「快樂」的反義詞是什麼？（填「難過」或「開心」）", ans: "難過" },
+        { subject: "國語", q: "請填入正確量詞：一（ ）香甜的西瓜。（填「顆」或「張」）", ans: "顆" },
+
+        // --- 數學（8題） ---
+        { subject: "數學", q: "小明有 48 元，買鉛筆花掉 19 元，還剩下幾元？（填數字）", ans: "29" },
+        { subject: "數學", q: "1 公尺等於幾公分？（填數字）", ans: "100" },
+        { subject: "數學", q: "一隻青蛙有 4 條腿，5 隻青蛙一共有幾條腿？（填數字）", ans: "20" },
+        { subject: "數學", q: "35 + 27 等於多少？（填數字）", ans: "62" },
+        { subject: "數學", q: "80 - 34 等於多少？（填數字）", ans: "46" },
+        { subject: "數學", q: "一盤有 3 顆蘋果，6 盤一共有幾顆蘋果？（填數字）", ans: "18" },
+        { subject: "數學", q: "2 公尺 30 公分等於幾公分？（填數字）", ans: "230" },
+        { subject: "數學", q: "每個人分 2 枝彩色筆，7 個人需要幾枝彩色筆？（填數字）", ans: "14" },
+
+        // --- 英語：單字拼讀 + 基礎課文對話（8題） ---
+        { subject: "英語", q: "【單字拼讀】「豬」的英文是 p - i - _，請拼出完整單字：", ans: "pig" },
+        { subject: "英語", q: "【單字拼讀】「書包」的英文是 b - _ - g，請拼出完整單字：", ans: "bag" },
+        { subject: "英語", q: "【單字拼讀】「狗」的英文是 d - _ - g，請拼出完整單字：", ans: "dog" },
+        { subject: "英語", q: "【單字拼讀】「太陽」的英文是 s - _ - n，請拼出完整單字：", ans: "sun" },
+        { subject: "英語", q: "【課文對話】A: How are you?\nB: I am ______, thank you.（我很好，請填 fine 或 five）", ans: "fine" },
+        { subject: "英語", q: "【課文對話】A: What is your name?\nB: My ______ is Tom.（請填入單字）", ans: "name" },
+        { subject: "英語", q: "【課文對話】A: Nice to meet you.\nB: Nice to meet you, ______.（也，請填 too 或 two）", ans: "too" },
+        { subject: "英語", q: "【課文對話】A: What color is it?\nB: It is ______.（紅色，請拼出英文顏色單字）", ans: "red" },
+
+        // --- 社會／生活常識（8題） ---
+        { subject: "社會", q: "爸爸的哥哥，我們應該稱呼他為什麼？（填「伯父」或「叔叔」）", ans: "伯父" },
+        { subject: "社會", q: "在圖書館看書時應該保持安靜還是大聲說話？（填「安靜」或「大聲」）", ans: "安靜" },
+        { subject: "社會", q: "過馬路時，看到行人號誌小綠人閃爍時，應該加快腳步通過還是停下來？（填「加快腳步通過」或「停下來」）", ans: "停下來" },
+        { subject: "社會", q: "垃圾分類時，喝完的寶特瓶應該丟進資源回收還是廚餘？（填「資源回收」或「廚餘」）", ans: "資源回收" },
+        { subject: "社會", q: "媽媽的弟弟，我們應該稱呼他為什麼？（填「舅舅」或「姑丈」）", ans: "舅舅" },
+        { subject: "社會", q: "在教室裡跟同學發生爭吵時，應該先冷靜溝通還是動手打人？（填「冷靜溝通」或「動手打人」）", ans: "冷靜溝通" },
+        { subject: "社會", q: "遇到緊急救護需要叫救護車時，台灣應該撥打哪一支電話？（填數字）", ans: "119" },
+        { subject: "社會", q: "使用完公用物品後，應該物歸原位還是隨手亂放？（填「物歸原位」或「隨手亂放」）", ans: "物歸原位" },
+
+        // --- 自然／生活科學（8題） ---
+        { subject: "自然", q: "磁鐵的 N 極靠近另一個磁鐵的 N 極，會互相吸引還是排斥？（填「吸引」或「排斥」）", ans: "排斥" },
+        { subject: "自然", q: "大肚魚是生小魚（胎生）還是生魚卵（卵生）？（填「生小魚」或「生魚卵」）", ans: "生小魚" },
+        { subject: "自然", q: "磁鐵的 N 極靠近 S 極，會互相吸引還是排斥？（填「吸引」或「排斥」）", ans: "吸引" },
+        { subject: "自然", q: "吹泡泡時，泡泡表面會看到彩色的光，是因為陽光的折射還是吸收？（填「折射」或「吸收」）", ans: "折射" },
+        { subject: "自然", q: "蝴蝶的一生會經過卵、幼蟲、蛹和成蟲，這種變化稱為完全變態還是不完全變態？（填「完全變態」或「不完全變態」）", ans: "完全變態" },
+        { subject: "自然", q: "硬幣、鐵釘和橡皮擦中，哪一種會被磁鐵吸住？（填「鐵釘」或「橡皮擦」）", ans: "鐵釘" },
+        { subject: "自然", q: "植物需要陽光、空氣和水才能健康長大，通常植物的哪一個部位負責吸收水分？（填「根」或「花」）", ans: "根" },
+        { subject: "自然", q: "下列哪一種聲音聽起來比較高亢？大鼓還是三角鐵？（填「三角鐵」或「大鼓」）", ans: "三角鐵" }
+      ]
+    },
+
+    "grade5_1": {
+      label: "國小五年級（上學期）",
+      desc: "國語成語修辭、因數倍數與面積、英語句型對話拼讀、台灣史地、自然科學（共40題）",
+      questions: [
+        // --- 國語（8題） ---
+        { subject: "國語", q: "成語填空：畫（ ）添足，比喻多此一舉。（請填國字）", ans: "蛇" },
+        { subject: "國語", q: "「太陽公公露出了溫暖的微笑」這句話使用了哪一種修辭法？（填「擬人」或「誇飾」）", ans: "擬人" },
+        { subject: "國語", q: "「按部就班」的「部」字，字義是指步驟、門類，請問有沒有寫錯別字？（填「沒有」或「有」）", ans: "沒有" },
+        { subject: "國語", q: "「他的聲音大得把屋頂都要震破了」這句話使用了哪一種修辭法？（填「誇飾」或「譬喻」）", ans: "誇飾" },
+        { subject: "國語", q: "成語填空：一舉兩（ ），形容做一件事同時得到兩種好處。（請填國字）", ans: "得" },
+        { subject: "國語", q: "「秋天的楓葉像一團燃燒的火球」使用了哪一種修辭法？（填「譬喻」或「排比」）", ans: "譬喻" },
+        { subject: "國語", q: "「再接再厲」的「厲」字，原本是指磨刀石，這裡有寫錯別字嗎？（填「沒有」或「有」）", ans: "沒有" },
+        { subject: "國語", q: "成語填空：半途而（ ），比喻事情做到一半就停止。（請填國字）", ans: "廢" },
+
+        // --- 數學（8題） ---
+        { subject: "數學", q: "18 和 24 的最大公因數是多少？（填數字）", ans: "6" },
+        { subject: "數學", q: "一個三角形的底是 10 公分，高是 6 公分，面積是多少平方公分？（填數字）", ans: "30" },
+        { subject: "數學", q: "計算異分母分數加法：1/2 + 1/4 = ?（請用斜線表示，例如 3/4）", ans: "3/4" },
+        { subject: "數學", q: "6 和 8 的最小公倍數是多少？（填數字）", ans: "24" },
+        { subject: "數學", q: "一個平行四邊形的底是 12 公分，高是 5 公分，面積是多少平方公分？（填數字）", ans: "60" },
+        { subject: "數學", q: "計算異分母分數減法：3/4 - 1/2 = ?（請用斜線表示）", ans: "1/4" },
+        { subject: "數學", q: "一個梯形的上底 4 公分、下底 6 公分、高 5 公分，面積是多少平方公分？（填數字）", ans: "25" },
+        { subject: "數學", q: "在 1 到 30 的整數中，同時是 3 和 5 的倍數共有幾個？（填數字）", ans: "2" },
+
+        // --- 英語：單字拼讀 + 課文情境對話（8題） ---
+        { subject: "英語", q: "【單字拼讀】「星期三」的英文單字拼寫為 W-e-d-n-e-s-d-a-y，請完整拼寫一次：", ans: "wednesday" },
+        { subject: "英語", q: "【單字拼讀】發音規則 ch 常發 /tʃ/ 音，「老師」的英文 tea____er 中間缺哪兩個字母？", ans: "ch" },
+        { subject: "英語", q: "【單字拼讀】「雨傘」的英文單字拼寫為 u-m-b-r-e-l-l-a，請完整拼寫一次：", ans: "umbrella" },
+        { subject: "英語", q: "【單字拼讀】發音規則 ph 常發 /f/ 音，「電話」的英文 ____one 開頭缺哪兩個字母？", ans: "ph" },
+        { subject: "英語", q: "【課文對話】A: Where are you going?\nB: I am going to the ______ to borrow books.（去圖書館借書，請拼出單字）", ans: "library" },
+        { subject: "英語", q: "【課文對話】A: What time do you get up?\nB: I get up ______ 7:00.（在七點，請填介系詞 at 或 on）", ans: "at" },
+        { subject: "英語", q: "【課文對話】A: How much is the jacket?\nB: It's five ______ dollars.（五百元，請填 hundred 或 thousand）", ans: "hundred" },
+        { subject: "英語", q: "【課文對話】A: Do you want some juice?\nB: Yes, ______.（好啊／請給我，請填 please）", ans: "please" },
+
+        // --- 社會（8題） ---
+        { subject: "社會", q: "台灣本島最北端的岬角是哪一個角？（填「富貴角」或「鵝鑾鼻」）", ans: "富貴角" },
+        { subject: "社會", q: "17世紀時，曾佔領台灣南部並建造熱蘭遮城（安平古堡）的是哪一國人？（填「荷蘭」或「西班牙」）", ans: "荷蘭" },
+        { subject: "社會", q: "台灣本島最南端的岬角是哪一個角？（填「鵝鑾鼻」或「三貂角」）", ans: "鵝鑾鼻" },
+        { subject: "社會", q: "台灣西部平原面積廣大、土壤肥沃，是重要的農業區，例如嘉南平原。請問這主要與哪一種地形有關？（填「平原」或「盆地」）", ans: "平原" },
+        { subject: "社會", q: "清領時期，為了開墾土地與興建水圳，台灣哪一項水利工程在中部地區發揮了重要的灌溉功能？（填「八堡圳」或「石門水庫」）", ans: "八堡圳" },
+        { subject: "社會", q: "台灣四面環海，四周的海域不包含下列哪一個？太平洋、台灣海峽、巴士海峽、日本海？（填「日本海」）", ans: "日本海" },
+        { subject: "社會", q: "在原住民族文化中，紋面傳統與成年禮、勇敢或工藝成就常有關聯，台灣哪一個原住民族群有傳統紋面文化？（填「泰雅族」或「阿美族」）", ans: "泰雅族" },
+        { subject: "社會", q: "台灣中央山脈以東的東部地區，因為山勢陡峭、交通建設較晚開發，早期人口分布較西部稠密還是稀疏？（填「稀疏」或「稠密」）", ans: "稀疏" },
+
+        // --- 自然（8題） ---
+        { subject: "自然", q: "一天當中，太陽在天空中的高度角什麼時候最大？（填「中午」或「早上」）", ans: "中午" },
+        { subject: "自然", q: "小蘇打水滴入紫色高麗菜汁中，顏色會偏向偏紅（酸性）還是偏藍綠（鹼性）？（填「偏藍綠」或「偏紅」）", ans: "偏藍綠" },
+        { subject: "自然", q: "立竿見影時，早上太陽在東方，物體的影子會朝向哪一個方向？（填「西方」或「東方」）", ans: "西方" },
+        { subject: "自然", q: "檸檬汁滴入紫色高麗菜汁中，顏色會偏向偏紅還是偏藍綠？（填「偏紅」或「偏藍綠」）", ans: "偏紅" },
+        { subject: "自然", q: "植物葉片上的氣孔主要分布在葉子的哪一面，以減少水分過度蒸散？（填「下表皮」或「上表皮」）", ans: "下表皮" },
+        { subject: "自然", q: "下列哪一種植物具有「塊根」或「塊莖」等地下儲藏器官，可儲存養分？（填「馬鈴薯」或「仙人掌」）", ans: "馬鈴薯" },
+        { subject: "自然", q: "使用石蕊試紙檢驗水溶液時，藍色石蕊試紙變成紅色，代表該水溶液具有哪一種性質？（填「酸性」或「鹼性」）", ans: "酸性" },
+        { subject: "自然", q: "四季變化中，台灣冬天時太陽在天空中的最高仰角比夏天高還是低？（填「低」或「高」）", ans: "低" }
+      ]
+    }
+  };
+  // =========================================================================
+
+  const todayKey = new Date().toISOString().slice(0, 10);
+  let selectedGradeKey = localStorage.getItem("selectedGrade_" + todayKey) || null;
+  let state = null;
+
+  function initGradeMenu() {
+    const container = document.getElementById("gradeButtonsContainer");
+    container.innerHTML = Object.keys(GRADE_DATA).map(key => `
+      <button class="grade-btn" onclick="selectGrade('${key}')">
+        📘 ${GRADE_DATA[key].label}
+        <span class="grade-sub">${GRADE_DATA[key].desc}</span>
+      </button>
+    `).join("");
+  }
+
+  function selectGrade(gradeKey) {
+    selectedGradeKey = gradeKey;
+    localStorage.setItem("selectedGrade_" + todayKey, gradeKey);
+
+    const storageKey = `dailyChallenge_${todayKey}_${gradeKey}`;
+    state = JSON.parse(localStorage.getItem(storageKey)) || null;
+
+    if (!state) {
+      state = {
+        endTime: Date.now() + QUIZ_DURATION_SECONDS * 1000,
+        cooldownUntil: 0,
+        passed: false,
+        passCode: "",
+        questions: pickBalancedQuestions(GRADE_DATA[gradeKey].questions, QUESTIONS_PER_ROUND)
+      };
+      saveState();
+    }
+
+    document.getElementById("gradeSelectArea").style.display = "none";
+    document.getElementById("taskArea").style.display = "block";
+    document.getElementById("timer").style.display = "block";
+    document.getElementById("currentGradeTitle").textContent = `📝 ${GRADE_DATA[gradeKey].label}`;
+    renderQuiz();
+    updateTimer();
+  }
+
+  function resetGradeSelection() {
+    localStorage.removeItem("selectedGrade_" + todayKey);
+    selectedGradeKey = null;
+    document.getElementById("taskArea").style.display = "none";
+    document.getElementById("timer").style.display = "none";
+    document.getElementById("msgBox").style.display = "none";
+    document.getElementById("gradeSelectArea").style.display = "block";
+  }
+
+  function pickBalancedQuestions(bank, count) {
+    const subjects = ["國語", "數學", "英語", "社會", "自然"];
+    let picked = [];
+    const shuffledBank = [...bank].sort(() => Math.random() - 0.5);
+
+    for (let sub of subjects) {
+      if (picked.length >= count) break;
+      const found = shuffledBank.find(item => item.subject === sub && !picked.includes(item));
+      if (found) picked.push(found);
+    }
+    for (let item of shuffledBank) {
+      if (picked.length >= count) break;
+      if (!picked.includes(item)) picked.push(item);
+    }
+    return picked.sort(() => Math.random() - 0.5);
+  }
+
+  function normalizeAnswer(str) {
+    return str
+      .trim()
+      .toLowerCase()
+      .replace(/[Ａ-Ｚａ-ｚ０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+  }
+
+  function saveState() {
+    if (!selectedGradeKey || !state) return;
+    localStorage.setItem(`dailyChallenge_${todayKey}_${selectedGradeKey}`, JSON.stringify(state));
+  }
+
+  function getSubjectClass(sub) {
+    if (sub === "英語") return "en";
+    if (sub === "數學") return "math";
+    if (sub === "自然") return "sci";
+    if (sub === "社會") return "soc";
+    return "";
+  }
+
+  function renderQuiz() {
+    const container = document.getElementById("quizContainer");
+    container.innerHTML = state.questions.map((item, idx) => `
+      <div class="question-box">
+        <span class="subject-tag ${getSubjectClass(item.subject)}">${item.subject}</span>
+        <div class="question-text">第 ${idx + 1} 題：${item.q}</div>
+        <input type="text" id="ans_${idx}" placeholder="請輸入答案" autocomplete="off" />
+      </div>
+    `).join("");
+  }
+
+  function updateTimer() {
+    if (!state || !selectedGradeKey) return;
+    const now = Date.now();
+    const timerEl = document.getElementById("timer");
+    const submitBtn = document.getElementById("submitBtn");
+
+    if (state.passed) {
+      showPassScreen();
+      return;
+    }
+
+    if (state.cooldownUntil > now) {
+      const cdLeft = Math.ceil((state.cooldownUntil - now) / 1000);
+      timerEl.textContent = `冷卻 ${cdLeft}s`;
+      timerEl.classList.add("warning");
+      submitBtn.disabled = true;
+      showError(`⏳ 時間到，請冷卻 ${cdLeft} 秒後再重新抽題挑戰！`);
+      return;
+    } else if (state.cooldownUntil !== 0 && state.cooldownUntil <= now) {
+      state.cooldownUntil = 0;
+      state.endTime = Date.now() + QUIZ_DURATION_SECONDS * 1000;
+      state.questions = pickBalancedQuestions(GRADE_DATA[selectedGradeKey].questions, QUESTIONS_PER_ROUND);
+      saveState();
+      renderQuiz();
+      document.getElementById("msgBox").style.display = "none";
+      submitBtn.disabled = false;
+    }
+
+    const left = Math.max(0, Math.ceil((state.endTime - now) / 1000));
+    const mins = String(Math.floor(left / 60)).padStart(2, "0");
+    const secs = String(left % 60).padStart(2, "0");
+    timerEl.textContent = `${mins}:${secs}`;
+
+    if (left <= 30) timerEl.classList.add("warning");
+    else timerEl.classList.remove("warning");
+
+    if (left === 0) {
+      state.cooldownUntil = Date.now() + COOLDOWN_SECONDS * 1000;
+      saveState();
+    }
+  }
+
+  function showError(msg) {
+    const box = document.getElementById("msgBox");
+    box.textContent = msg;
+    box.className = "alert error";
+  }
+
+  function checkAndUnlock() {
+    for (let i = 0; i < state.questions.length; i++) {
+      const userVal = normalizeAnswer(document.getElementById(`ans_${i}`).value);
+      const correctVal = normalizeAnswer(state.questions[i].ans);
+      if (userVal !== correctVal) {
+        showError(`❌ 第 ${i + 1} 題（${state.questions[i].subject}）答錯囉！請重新檢查後再試。`);
+        return;
+      }
+    }
+
+    const checks = document.querySelectorAll(".hw-check");
+    for (let chk of checks) {
+      if (!chk.checked) {
+        showError("⚠️ 還有作業或生活清單沒有勾選完成喔！");
+        return;
+      }
+    }
+
+    const randNum = Math.floor(100 + Math.random() * 900);
+    state.passed = true;
+    state.passCode = `${todayKey.slice(5)} PASS #${randNum}`;
+    saveState();
+    showPassScreen();
+    triggerMacroDroidWebhook();
+  }
+
+  function showPassScreen() {
+    document.getElementById("gradeSelectArea").style.display = "none";
+    document.getElementById("taskArea").style.display = "none";
+    document.getElementById("timer").style.display = "none";
+    document.getElementById("passArea").style.display = "block";
+    document.getElementById("passCode").textContent = state.passCode;
+  }
+
+  async function triggerMacroDroidWebhook() {
+    const statusEl = document.getElementById("webhookStatus");
+    if (!MACRODROID_WEBHOOK_URL || MACRODROID_WEBHOOK_URL.includes("YOUR_MACRODROID")) {
+      statusEl.textContent = "⚠️ 尚未設定 Webhook 網址（目前為測試模式）";
+      return;
+    }
+
+    try {
+      await fetch(MACRODROID_WEBHOOK_URL, { method: "GET", mode: "no-cors" });
+      statusEl.textContent = "✅ 已成功發送解鎖指令至手機！";
+      statusEl.style.color = "#059669";
+    } catch (err) {
+      statusEl.textContent = "❌ 網路連線異常，請確認手機已連上 Wi-Fi 或行動網路後重新整理頁面。";
+      statusEl.style.color = "#dc2626";
+    }
+  }
+
+  initGradeMenu();
+  if (selectedGradeKey && GRADE_DATA[selectedGradeKey]) {
+    selectGrade(selectedGradeKey);
+  }
+  setInterval(updateTimer, 1000);
+</script>
+
+</body>
+</html>
